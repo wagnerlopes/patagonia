@@ -62,4 +62,3 @@ spring:
 
 app:
     map: osm
-    usr: truta
