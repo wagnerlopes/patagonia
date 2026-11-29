@@ -6,7 +6,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,9 +27,6 @@ public class IndexController {
 
   private static final Logger logger = LoggerFactory.getLogger(IndexController.class);
 
-  @Value("${app.usr}")
-  private String usr;
-
   @Autowired
   private MunicipioService munSvc;
 
@@ -42,25 +38,24 @@ public class IndexController {
     return munSvc.mapAll();
   }
 
-  @ModelAttribute("usr")
-  public String logUsr() {
-    return usr;
-  }
-  
   @GetMapping("/")
   public String index(HttpSession session, Model model) throws IOException {
     logger.info("+++ Index +++");
     session.setMaxInactiveInterval(0);
-    session.setAttribute("usr", usr);
     model.addAttribute("menu", "index");
+    this.getMunicipioInfo(3524006L, model);
     return "index";
   }
 
   @GetMapping("/municipio")
   public String municipio(Long id, Model model) {
-    model.addAttribute("municipio", munSvc.findById(id));
-    model.addAttribute("populacao", popSvc.obterPopulacao(id));
+    this.getMunicipioInfo(id, model);
     return "index";
   }
-  
+
+  private void getMunicipioInfo(Long id, Model model) {
+    model.addAttribute("municipio", munSvc.findById(id));
+    model.addAttribute("populacao", popSvc.obterPopulacao(id));
+  }
+
 }

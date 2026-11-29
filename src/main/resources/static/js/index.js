@@ -10,7 +10,7 @@ function init(){
   initButtonTheme();
   
   // Configura Botão de usuário 	
-  initUserLog();
+  initUsuario();
 
   // Inicializa gráficos quando tem id
   const id = new URLSearchParams(window.location.search).get("id");
@@ -23,16 +23,48 @@ function init(){
 
 // Inicializa botão favoritos
 function initFavoritos() {
-  document.getElementById('favoritos').addEventListener('click', () => {
-	document.getElementById('municipio').value = 3524006;
-	document.getElementById('form1').requestSubmit();
+  const btnFavoritos = document.getElementById('favoritos');
+  const form = document.getElementById('form1');
+  const municipio = document.getElementById('municipio');
+  const favorito = document.getElementById('favorito');
+	
+  btnFavoritos?.addEventListener('click', () => {
+	const munId = localStorage.getItem('munId') || '3524006';
+	municipio.value = munId;
+	form.requestSubmit();
   });
+  
+  favorito?.addEventListener('change', () => {
+    if (favorito.checked && municipio.value) {
+      localStorage.setItem('munId', municipio.value);
+    } else {
+      localStorage.removeItem('munId');
+    }
+  });  
 }
 
 // Inicializa botão de usuário
-function initUserLog() {
-  document.getElementById('userLog').addEventListener('click', () => {
-	alert('Olá usuário!');
+function initUsuario() {
+  const btnUsuario = document.getElementById('usuario');
+  const btnSalvar = document.getElementById('btnSalvarUsuario');
+  const modalUsuario = document.getElementById('usuarioModal');
+  const nome = document.getElementById('usuarioNome');
+  const modal = new bootstrap.Modal(modalUsuario);
+
+  modalUsuario.addEventListener('shown.bs.modal', () => {
+    nome.value = localStorage.getItem('usuarioNome') || 'Usuário';
+    nome.focus();
+    nome.select();
+  });
+    	
+  btnUsuario?.addEventListener('click', () => {
+	modal.show();
+  });
+
+  btnSalvar.addEventListener('click', () => {
+    localStorage.setItem('usuarioNome', nome.value);
+	document.getElementById('nomeUsuario').textContent = nome.value || 'Usuário';
+    modal.hide();
   });
 }
 
