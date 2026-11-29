@@ -19,7 +19,7 @@ import jakarta.servlet.http.HttpSession;
  * IndexController.
  * 
  * @since 0.0.1
- * @version 0.0.1
+ * @version 0.3.0
  * @author Wagner Lopes
  */
 @Controller
@@ -53,6 +53,11 @@ public class IndexController {
     return "index";
   }
 
+  @GetMapping("/about")
+  public String about() {
+    return "about";
+  }
+  
   private void getMunicipioInfo(Long id, Model model) {
     model.addAttribute("municipio", munSvc.findById(id));
     model.addAttribute("populacao", popSvc.obterPopulacao(id));
