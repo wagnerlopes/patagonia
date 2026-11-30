@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<div th:fragment="headerContent">
+
+      <h5 class="mb-2">Consulta de Localidades</h5>
+
+      <div class="row g-2 align-items-end">
+
+        <div class="col-md-4 form-group">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text">Origem</span>
+            <select id="munOri" name="munOri" class="form-select form-select-sm">
+              <option value="">Selecione um município...</option>
+              <option th:each="m : ${allMunicipios}" th:value="${m.key}" th:text="${m.value}"></option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="col-md-4 form-group">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+            <select id="origemId" name="origemId" class="form-select form-select-sm"></select>
+          </div>
+        </div>
+
+      </div>
+    
+      <div class="row g-2 align-items-end">
+      
+        <div class="col-md-4 form-group">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text">Destino</span>
+            <select id="munDes" name="munDes" class="form-select form-select-sm">
+              <option value="">Selecione um município...</option>
+              <option th:each="m : ${allMunicipios}" th:value="${m.key}" th:text="${m.value}"></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="col-md-4 form-group">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+            <select id="destinoId" name="destinoId" class="form-select form-select-sm"></select>
+          </div>
+        </div>
+
+        <div class="col-sm-4">
+          <button class="btn btn-outline-primary btn-sm" type="button" id="btCalc" title="Medir distância"><i class="bi bi-rulers"></i> Distância</button>
+        </div>
+
+      </div>
+           
+
+      <h5 class="mb-2">Locais Selecionados (Clique no mapa)</h5>
+
+      <div class="row g-2 align-items-end">
+  
+        <div class="col-sm-4 form-group">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text">Lat1</span>
+            <input type="text" class="form-control form-control-sm" id="lat1">
+            <span class="input-group-text">Lon1</span>
+            <input type="text" class="form-control form-control-sm" id="lon1">
+          </div>
+        </div>
+
+        <div class="col-sm-4">
+          <button class="btn btn-outline-primary btn-sm" type="button" id="btCalcDist" title="Medir distância e azimute"><i class="bi bi-rulers"></i> Distância</button>
+        </div>
+
+      </div>
+      
+      <div class="row g-2 align-items-end">
+
+        <div class="col-sm-4 form-group">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text">Lat2</span>
+            <input type="text" class="form-control form-control-sm" id="lat2">
+            <span class="input-group-text">Lon2</span>
+            <input type="text" class="form-control form-control-sm" id="lon2">
+          </div>
+        </div>
+
+        <div class="col-sm-4">
+        </div>
+
+      </div>
+
+</div>
+
+</body>
+
+</html>

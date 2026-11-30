@@ -1,0 +1,37 @@
+<!doctype html>
+
+<html lang="en" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+  <th:block th:replace="~{fragments/layout-default :: headContent}" />
+
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header th:replace="~{fragments/layout-default :: header(~{fragments/header-about :: headerContent})}">
+  </header>
+
+  <section>
+
+    <div class="card shadow-sm border-0">
+
+      <div class="card-body">
+
+        <h5 class="card-title mb-3">Sobre Patagônia</h5>
+  
+        <p>Sistema de informações de localidades brasileiras.</p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <th:block th:replace="~{fragments/layout-default :: footerContent}" />
+
+</body>
+
+</html>
