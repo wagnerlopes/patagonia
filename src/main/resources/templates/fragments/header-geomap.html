@@ -4,13 +4,12 @@
 
 <body>
 
-<div th:fragment="headerContent">
-
-      <h5 class="mb-2">Consulta de Localidades</h5>
+  <div th:fragment="headerContent">
 
       <div class="row g-2 align-items-end">
 
-        <div class="col-md-4 form-group">
+        <div class="col-md-4">
+          <label for="municipio" class="form-label text-white fw-semibold">Consulta de Localidades</label>
           <div class="input-group input-group-sm">
             <span class="input-group-text">Origem</span>
             <select id="munOri" name="munOri" class="form-select form-select-sm">
@@ -20,7 +19,7 @@
           </div>
         </div>
         
-        <div class="col-md-4 form-group">
+        <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
             <select id="origemId" name="origemId" class="form-select form-select-sm"></select>
@@ -29,9 +28,9 @@
 
       </div>
     
-      <div class="row g-2 align-items-end">
+      <div class="row g-2 mt-1 align-items-end">
       
-        <div class="col-md-4 form-group">
+        <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text">Destino</span>
             <select id="munDes" name="munDes" class="form-select form-select-sm">
@@ -41,7 +40,7 @@
           </div>
         </div>
 
-        <div class="col-md-4 form-group">
+        <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
             <select id="destinoId" name="destinoId" class="form-select form-select-sm"></select>
@@ -49,48 +48,39 @@
         </div>
 
         <div class="col-sm-4">
-          <button class="btn btn-outline-primary btn-sm" type="button" id="btCalc" title="Medir distância"><i class="bi bi-rulers"></i> Distância</button>
+          <button class="btn btn-success btn-sm w-100" type="button" id="btCalc" title="Medir distância entre localidades"><i class="bi bi-rulers"></i> Distância</button>
         </div>
 
       </div>
-           
 
-      <h5 class="mb-2">Locais Selecionados (Clique no mapa)</h5>
-
-      <div class="row g-2 align-items-end">
+      <div class="row g-2 mt-1 align-items-end">
   
-        <div class="col-sm-4 form-group">
+        <div class="col-sm-4">
+          <label for="municipio" class="form-label text-white fw-semibold">Locais Selecionados (Clique no mapa)</label>
           <div class="input-group input-group-sm">
             <span class="input-group-text">Lat1</span>
-            <input type="text" class="form-control form-control-sm" id="lat1">
+            <input type="text" class="form-control form-control-sm me-1" id="lat1">
             <span class="input-group-text">Lon1</span>
             <input type="text" class="form-control form-control-sm" id="lon1">
           </div>
         </div>
 
         <div class="col-sm-4">
-          <button class="btn btn-outline-primary btn-sm" type="button" id="btCalcDist" title="Medir distância e azimute"><i class="bi bi-rulers"></i> Distância</button>
-        </div>
-
-      </div>
-      
-      <div class="row g-2 align-items-end">
-
-        <div class="col-sm-4 form-group">
           <div class="input-group input-group-sm">
             <span class="input-group-text">Lat2</span>
-            <input type="text" class="form-control form-control-sm" id="lat2">
+            <input type="text" class="form-control form-control-sm me-1" id="lat2">
             <span class="input-group-text">Lon2</span>
             <input type="text" class="form-control form-control-sm" id="lon2">
           </div>
         </div>
 
         <div class="col-sm-4">
+          <button class="btn btn-success btn-sm w-100" type="button" id="btCalcDist" title="Medir distância e azimute entre pontos"><i class="bi bi-rulers"></i> Distância</button>
         </div>
 
       </div>
-
-</div>
+      
+  </div>
 
 </body>
 

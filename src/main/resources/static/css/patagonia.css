@@ -207,6 +207,18 @@
     border-radius: 12px;
 }
 
+.patagonia-header .input-group > .input-group-text {
+    border-radius: 12px 0 0 12px !important;
+}
+
+.patagonia-header .input-group > .form-select {
+    border-radius: 0 12px 12px 0 !important;
+}
+
+.patagonia-header .input-group > .form-control {
+    border-radius: 0 12px 12px 0 !important;
+}
+
 [data-bs-theme="light"] .patagonia-header {
     background:
         linear-gradient(
