@@ -8,11 +8,15 @@
 
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Portal GIS de localides brasileiras" />
-  <meta name="author" content="Wagnersoft - WL"/>
-  <meta name="theme-color" content="#1e3a8a" />
 
   <title>Patagônia · WagnerSoft</title>
+
+  <meta name="description" content="Portal GIS de localides brasileiras" />
+  <meta name="author" content="Wagnersoft - WL"/>
+  <meta name="robots" content="index,follow">
+  <meta name="keywords" content="gis,mapas,municípios,brasil">
+  <meta name="theme-color" content="#1e3a8a" />
+
 
   <script>
     (() => {
@@ -21,10 +25,16 @@
       else { document.documentElement.setAttribute('data-bs-theme', 'light'); }
     })();
   </script>
-
+  
+  <link rel="canonical" href="https://patagonia.local:8443">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+  
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous"> 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" type="text/css" media="all" href="../css/patagonia.css" th:href="@{/css/patagonia.css}"/>
+  <link rel="stylesheet" th:href="@{/css/patagonia.css}"/>
+
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/compass.svg}">
 
   </th:block>
 
