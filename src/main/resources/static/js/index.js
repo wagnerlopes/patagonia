@@ -10,6 +10,12 @@ function init(){
     initCharts(id);
   }
 
+  // Esconde botão favoritos
+  const btnFavoritos = document.getElementById('favoritos');
+  if (btnFavoritos) {
+    btnFavoritos.classList.remove('d-none');
+  }
+  
 }
 
   
