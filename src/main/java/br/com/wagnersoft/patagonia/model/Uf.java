@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.ibge;
+package br.com.wagnersoft.patagonia.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.ibge;
+package br.com.wagnersoft.patagonia.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -9,8 +9,8 @@ import lombok.ToString;
 /**
  * Mesorregião padrão IBGE.
  * 
- * @since 0.0.1
- * @version 0.0.1
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Data

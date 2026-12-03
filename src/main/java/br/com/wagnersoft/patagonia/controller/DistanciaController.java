@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.wagnersoft.patagonia.geoinfo.Azimute;
-import br.com.wagnersoft.patagonia.geoinfo.CoordenadaGeografica;
+import br.com.wagnersoft.patagonia.util.Azimute;
+import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 /** 
  * DistanciaController.

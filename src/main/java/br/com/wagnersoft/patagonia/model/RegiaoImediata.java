@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.ibge;
+package br.com.wagnersoft.patagonia.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -8,6 +8,8 @@ import lombok.ToString;
 
 /**
  * Região imediata padrão IBGE.
+ * 
+ * <p>Antiga microrregião no padrão adotado pelo IBGE.</p> 
  * 
  * @since 0.0.1
  * @version 0.0.1

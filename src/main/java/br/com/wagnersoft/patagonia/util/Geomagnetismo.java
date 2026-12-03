@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.geoinfo;
+package br.com.wagnersoft.patagonia.util;
 
 /***********************************************************************
  * License Statement from the NOAA
@@ -32,8 +32,8 @@ import org.slf4j.LoggerFactory;
  * 
  * <a href='http://www.ngdc.noaa.gov/geomag/WMM/DoDWMM.shtml'>World Magnetic Model - NOAA</a>
  *
- * @since 0.0.1
- * @version 0.0.1
+ * @since 1.0.0
+ * @version 1.0.0
  * @author © Deep Pradhan, 2017.
  */
 public class Geomagnetismo {

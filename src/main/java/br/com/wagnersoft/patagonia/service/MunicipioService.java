@@ -14,16 +14,21 @@ import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
-import br.com.wagnersoft.patagonia.ibge.Municipio;
+import br.com.wagnersoft.patagonia.model.Municipio;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /** 
- * MunicipioService.
+ * Serviço responsável pelo gerenciamento e pelas regras de negócio da entidade {@link Municipio}.
+ * 
+ * <p>Utiliza o arquivo municipio.json baixado da APi do IBGE contento informações de todos os
+ * municípios brasileiros.</p>
+ * 
+ * <p>Mantém um cache das informações carregadas do arquivo opara utilização dentro do aplicativo.</p>
  * 
  * @since 1.0.0
- * @version 0.1.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Service

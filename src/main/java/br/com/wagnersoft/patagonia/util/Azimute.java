@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.geoinfo;
+package br.com.wagnersoft.patagonia.util;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -6,14 +6,15 @@ import org.slf4j.LoggerFactory;
 /** 
  * Calcula o azimute verdadeiro ou magnético do ponto 1 para o ponto 2.
  * 
- * <p>O Cálculo utiliza as coordenadas geográficas dos pontos.</p>
+ * <p>A fórmula utiliza as coordenadas geográficas dos pontos informados.</p>
  *
  * <p>
  * <code>Fórmula: θ = atan2(sin(Δλ) * cos(ϕ2​), cos(ϕ1​) * sin(ϕ2​) − sin(ϕ1​) * cos(ϕ2​) *cos(Δλ))</code>
  * <code>onde Δλ = λ2​−λ1​</code>
  * </p>
- * @since 0.0.1
- * @version 0.0.1
+ * 
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 public class Azimute {
@@ -71,7 +72,7 @@ public class Azimute {
   public String getGeomagnetismoInfo() {
     return gm.toString();
   }
-  
+
   public static void main(String[] args) {
     Azimute az = new Azimute(-23.166864, -47.061320, -15.79408736, -47.88790548);
     System.out.println(az);

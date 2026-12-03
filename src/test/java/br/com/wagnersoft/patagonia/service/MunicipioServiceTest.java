@@ -8,7 +8,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import br.com.wagnersoft.patagonia.ibge.Municipio;
+import br.com.wagnersoft.patagonia.model.Municipio;
 
 public class MunicipioServiceTest {
 
