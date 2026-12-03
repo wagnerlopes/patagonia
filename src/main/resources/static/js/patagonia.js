@@ -33,11 +33,21 @@ function initFavoritos() {
     } else {
       localStorage.removeItem('munId');
     }
-  });  
+  });
+  
 }
 
 // Inicializa botão de usuário
 function initUsuario() {
+
+  // Configura nome de usuário se estiver na sessão	
+  const nomeUsuario = document.getElementById('nomeUsuario');
+  const sessionUser = sessionStorage.getItem('usuarioNome');
+  if (sessionUser) {
+    nomeUsuario.textContent = sessionUser;
+  }
+
+  // Configura Janela Modal		
   const btnUsuario = document.getElementById('usuario');
   const btnSalvar = document.getElementById('btnSalvarUsuario');
   const modalUsuario = document.getElementById('usuarioModal');
@@ -56,7 +66,7 @@ function initUsuario() {
 
   btnSalvar.addEventListener('click', () => {
     sessionStorage.setItem('usuarioNome', nome.value);
-	document.getElementById('nomeUsuario').textContent = nome.value || 'Usuário';
+	nomeUsuario.textContent = nome.value || 'Usuário';
     modal.hide();
   });
 }
