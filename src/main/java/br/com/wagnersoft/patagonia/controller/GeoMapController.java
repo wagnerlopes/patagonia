@@ -20,21 +20,21 @@ import br.com.wagnersoft.patagonia.service.PopulacaoService;
 /** 
  * GeoController.
  * 
- * @since 0.0.1
- * @version 0.0.1
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Controller
 @RequestMapping("/geomap")
 public class GeoMapController {
 
-  private static final Logger logger = LoggerFactory.getLogger(GeoMapController.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(GeoMapController.class);
 
   public record MunInfoDTO(Long pop, Double pib) { };
 
   @Autowired
   private PopulacaoService popSvc;
-  
+
   @Autowired
   private PibService pibSvc;
 
@@ -45,10 +45,10 @@ public class GeoMapController {
   public Map<Long, String> allMunicipios() {
     return munSvc.mapAll();
   }
-  
+
   @GetMapping
   public String geoMap(Model model) {
-    logger.info("+++ GeoMap +++");
+    LOGGER.info("+++ GeoMap +++");
     model.addAttribute("menu", "geomap");
     return "geomap";
   }
@@ -58,8 +58,8 @@ public class GeoMapController {
     Long pop = popSvc.obterPopulacao(id);
     Double pib = pibSvc.obterPib(id);
     MunInfoDTO info = new MunInfoDTO(pop, pib);
-    logger.debug("{}", info);
+    LOGGER.debug("{}", info);
     return ResponseEntity.ok(info);
   }
-  
+
 }

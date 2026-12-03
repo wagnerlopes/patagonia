@@ -15,8 +15,8 @@ import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 /** 
  * DistanciaController.
  * 
- * @since 0.0.1
- * @version 0.0.1
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @RestController

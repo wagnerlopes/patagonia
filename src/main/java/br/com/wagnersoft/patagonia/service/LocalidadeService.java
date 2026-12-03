@@ -22,7 +22,7 @@ import tools.jackson.databind.ObjectMapper;
  * Serviço responsável por gerenciar as informações de localidade recebidas da API Babilônia..
  * 
  * @since 1.0.0
- * @version 0.1.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Service
