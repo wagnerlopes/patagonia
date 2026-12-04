@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia;
+package br.com.wagnersoft.patagonia.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -19,10 +19,19 @@ import lombok.Data;
 @Component
 public class AppProperties {
 
+  private Babilonia babilonia;
+  
   private String map;
   
-  private String urlBabilonia;
-
   private String versao;
   
+  @Data
+  public static class Babilonia {
+    
+    private String url;
+    
+    private String xApiKey;
+
+  }  
+
 }
