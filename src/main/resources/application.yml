@@ -62,3 +62,4 @@ spring:
 
 app:
     map: osm
+    url-babilonia: https://babilonia.local/api/v1/localidade

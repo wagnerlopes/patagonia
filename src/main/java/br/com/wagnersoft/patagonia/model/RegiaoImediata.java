@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.ibge;
+package br.com.wagnersoft.patagonia.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -7,7 +7,9 @@ import lombok.Data;
 import lombok.ToString;
 
 /**
- * Município padrão IBGE.
+ * Região imediata padrão IBGE.
+ * 
+ * <p>Antiga microrregião no padrão adotado pelo IBGE.</p> 
  * 
  * @since 0.0.1
  * @version 0.0.1
@@ -16,15 +18,13 @@ import lombok.ToString;
 @Data
 @ToString
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Municipio {
+public class RegiaoImediata {
 
-  private Long id;
+  private Integer id;
 
   private String nome;
 
-  private Microrregiao microrregiao;
-
-  @JsonProperty("regiao-imediata")
-  private RegiaoImediata regiaoImediata;
+  @JsonProperty("regiao-intermediaria")
+  private RegiaoIntermediaria regiaoIntermediaria;
 
 }

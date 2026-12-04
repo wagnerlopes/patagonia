@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.ibge;
+package br.com.wagnersoft.patagonia.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -6,21 +6,21 @@ import lombok.Data;
 import lombok.ToString;
 
 /**
- * Região padrão IBGE.
+ * Microrregião padrão IBGE.
  * 
- * @since 0.0.1
- * @version 0.0.1
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Data
 @ToString
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Regiao {
+public class Microrregiao {
 
   private Integer id;
 
-  private String sigla;
-
   private String nome;
+
+  private Mesorregiao mesorregiao;
 
 }

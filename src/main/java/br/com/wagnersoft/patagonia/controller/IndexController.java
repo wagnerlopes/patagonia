@@ -16,23 +16,26 @@ import br.com.wagnersoft.patagonia.service.PopulacaoService;
 import jakarta.servlet.http.HttpSession;
 
 /** 
- * IndexController.
+ * Controller Spring MVC responsável por gerenciar as requisições relacionadas aos <strong>municípios</strong>.
+ * <p>
+ * Centraliza os endpoints referentes a consulta de <strong>municípios</strong> através do caminho base {@code /municipio}.
+ * </p>
  * 
- * @since 0.0.1
- * @version 0.3.0
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Controller
 public class IndexController {
 
-  private static final Logger logger = LoggerFactory.getLogger(IndexController.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(IndexController.class);
 
   @Autowired
   private MunicipioService munSvc;
 
   @Autowired
   private PopulacaoService popSvc;
-  
+
   @ModelAttribute("allMunicipios")
   public Map<Long, String> allMunicipios() {
     return munSvc.mapAll();
@@ -40,7 +43,7 @@ public class IndexController {
 
   @GetMapping("/")
   public String index(HttpSession session, Model model) throws IOException {
-    logger.info("+++ Index +++");
+    LOGGER.info("+++ Index +++");
     session.setMaxInactiveInterval(0);
     model.addAttribute("menu", "index");
     this.getMunicipioInfo(3524006L, model);
@@ -57,7 +60,7 @@ public class IndexController {
   public String about() {
     return "about";
   }
-  
+
   private void getMunicipioInfo(Long id, Model model) {
     model.addAttribute("municipio", munSvc.findById(id));
     model.addAttribute("populacao", popSvc.obterPopulacao(id));

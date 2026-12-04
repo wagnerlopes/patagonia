@@ -2,23 +2,37 @@ package br.com.wagnersoft.patagonia;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Patagonia starting application. 
+ * Spring Boot {@link ApplicationRunner} implementation.
  * 
- * @since 1.0
- * @version 1.0
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @SpringBootApplication
-public class Patagonia {
+public class Patagonia implements ApplicationRunner{
 
-  private static final Logger logger = LoggerFactory.getLogger(Patagonia.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(Patagonia.class);
+
+  @Override
+  public void run(ApplicationArguments args) throws Exception {
+    try {
+      if (args.containsOption("skipInit")) {
+        LOGGER.info("Inicialização de dados ignorada por parâmetro.");
+        return;
+      }
+    } catch (Exception e) {
+      LOGGER.error("Erro na inicialização da aplicação: {}", e);
+    }
+  }
 
   public static void main(String[] args) {
-    logger.info("Patagonia iniciando...");
+    LOGGER.info("Patagonia iniciando...");
     SpringApplication.run(Patagonia.class, args);
   }
 

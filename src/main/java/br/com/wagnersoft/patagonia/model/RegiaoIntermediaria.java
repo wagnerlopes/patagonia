@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.ibge;
+package br.com.wagnersoft.patagonia.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -7,22 +7,24 @@ import lombok.Data;
 import lombok.ToString;
 
 /**
- * Região imediata padrão IBGE.
+ * Região intermediária padrão IBGE.
  * 
- * @since 0.0.1
- * @version 0.0.1
+ * <p>Antiga mesorregião no padrão adotado pelo IBGE.</p> 
+ * 
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Data
 @ToString
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class RegiaoImediata {
+public class RegiaoIntermediaria {
 
   private Integer id;
 
   private String nome;
 
-  @JsonProperty("regiao-intermediaria")
-  private RegiaoIntermediaria regiaoIntermediaria;
+  @JsonProperty("UF")
+  private Uf uf;
 
 }

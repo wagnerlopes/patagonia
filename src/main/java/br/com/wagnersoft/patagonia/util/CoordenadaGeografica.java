@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.geoinfo;
+package br.com.wagnersoft.patagonia.util;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -6,10 +6,11 @@ import org.slf4j.LoggerFactory;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 
-/** Coordenada geográfica de um ponto.
+/**
+ * Coordenada geográfica de um ponto.
  * 
- * @since 0.0.1
- * @version 0.0.1
+ * @since 1.0.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 public class CoordenadaGeografica {

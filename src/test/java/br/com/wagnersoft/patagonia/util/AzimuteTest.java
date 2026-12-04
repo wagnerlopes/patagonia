@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.geoinfo;
+package br.com.wagnersoft.patagonia.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

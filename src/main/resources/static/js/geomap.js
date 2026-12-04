@@ -132,21 +132,21 @@ function initMap() {
   const locais_array = [
 	{
 	  nome: "Brasília",
-	  coords: [-15.79408736, -47.88790548],
-	  descricao: "Capital Federal",
+	  coords: [-15.800800, -47.859910],
+	  descricao: "Capital Federal - Bandeira Nacional",
 	  observacao: "Alt 1.100 m"
 	},
 	{
 	  nome: "São Paulo",
 	  coords: [ -23.550385,  -46.633956],
-	  descricao: "Marco zero da cidade de São Paulo",
+	  descricao: "Marco zero da Cidade de São Paulo",
 	  observacao: "Alt 760 m"
 	},
 	{
 	  nome: "Itupeva",
-	  coords: [-23.166864,  -47.061320],
-	  descricao: "Cidade da Rota das Frutas",
-	  observacao: "Alt 735 m"
+	  coords: [-23.157090,  -47.051050],
+	  descricao: "Prefeitura Municipal de Itupeva",
+	  observacao: "Alt 623 m"
 	},
 	{
 	  nome: "Estação Geodésica 1730",

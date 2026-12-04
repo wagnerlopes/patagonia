@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', init);
 function init(){
 	
   // Inicializa gráficos quando tem id
-  const id = new URLSearchParams(window.location.search).get("id");
+  const id = new URLSearchParams(window.location.search).get("id") || 3524006;
   const municipioValido = id && /^\d+$/.test(id); // existe id e id é numérico
   if (municipioValido) {
     initCharts(id);

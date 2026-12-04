@@ -14,14 +14,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import br.com.wagnersoft.patagonia.AppProperties;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-/** 
- * LocalidadeService.
+/**
+ * Serviço responsável por gerenciar as informações de localidade recebidas da API Babilônia..
  * 
  * @since 1.0.0
- * @version 0.1.0
+ * @version 1.0.0
  * @author Wagner Lopes
  */
 @Service
@@ -31,12 +32,15 @@ public class LocalidadeService {
 
   private Map<Integer, String> cache;
 
-  public LocalidadeService() {
+  private final AppProperties appProperties;
+
+  public LocalidadeService(AppProperties appProperties) {
+    this.appProperties = appProperties;
     initCache();
     LOGGER.info("Cache de localidades: {}", cache.size());
   }
 
-  public void initCache() {
+  private void initCache() {
 
     try {
 
@@ -46,10 +50,10 @@ public class LocalidadeService {
 
       ObjectMapper mapper = new ObjectMapper();
 
-      String url = "https://babilonia.local/api/v1/localidade";
+      //String url = "https://babilonia.local/api/v1/localidade";
 
       HttpRequest request = HttpRequest.newBuilder()
-          .uri(URI.create(url))
+          .uri(URI.create(appProperties.getUrlBabilonia()))
           .header("Accept", "application/json")
           .header("x-api-key", "3f6988fd-feff-477a-9772-c2ceefda3b39")
           .timeout(Duration.ofSeconds(10))
