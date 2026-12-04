@@ -61,5 +61,6 @@ spring:
 #    default-property-inclusion: NON_NULL
 
 app:
+    versao: 0.3.0-alpha
     map: osm
     url-babilonia: https://babilonia.local/api/v1/localidade
