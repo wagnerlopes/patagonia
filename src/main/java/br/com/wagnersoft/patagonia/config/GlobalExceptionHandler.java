@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia;
+package br.com.wagnersoft.patagonia.config;
 
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;

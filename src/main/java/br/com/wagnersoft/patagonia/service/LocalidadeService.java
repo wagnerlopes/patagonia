@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import br.com.wagnersoft.patagonia.AppProperties;
+import br.com.wagnersoft.patagonia.config.AppProperties;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -30,14 +30,18 @@ public class LocalidadeService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(LocalidadeService.class);
 
-  private Map<Integer, String> cache;
-
   private final AppProperties appProperties;
+
+  private Map<Integer, String> cache;
 
   public LocalidadeService(AppProperties appProperties) {
     this.appProperties = appProperties;
     initCache();
     LOGGER.info("Cache de localidades: {}", cache.size());
+  }
+
+  public Map<Integer, String> mapAll() {
+    return this.cache;
   }
 
   private void initCache() {
@@ -48,20 +52,18 @@ public class LocalidadeService {
           .connectTimeout(Duration.ofSeconds(5))
           .followRedirects(HttpClient.Redirect.NORMAL).build();
 
-      ObjectMapper mapper = new ObjectMapper();
-
-      //String url = "https://babilonia.local/api/v1/localidade";
-
       HttpRequest request = HttpRequest.newBuilder()
-          .uri(URI.create(appProperties.getUrlBabilonia()))
+          .uri(URI.create(appProperties.getBabilonia().getUrl()))
           .header("Accept", "application/json")
-          .header("x-api-key", "3f6988fd-feff-477a-9772-c2ceefda3b39")
+          .header("x-api-key", appProperties.getBabilonia().getXApiKey())
           .timeout(Duration.ofSeconds(10))
           .GET()
           .build();
 
       HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
+      // Faz cache das localidades de Babilonia
+      ObjectMapper mapper = new ObjectMapper();
       cache = mapper.readValue(response.body(), new TypeReference<Map<Integer, String>>() { });
 
     } catch (HttpTimeoutException e) {
@@ -76,10 +78,6 @@ public class LocalidadeService {
     } catch (Exception e) {
       LOGGER.error("Falha ao atualizar cache. Mantendo cache atual.", e);
     }
-  }
-
-  public Map<Integer, String> mapAll() {
-    return this.cache;
   }
 
 }
