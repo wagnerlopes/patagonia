@@ -1,3 +1,23 @@
+// Constantes simbólicas
+const DEFAULT_USER = 'Usuário';
+const DEFAULT_MUNICIPIO = '3524006';
+
+// Função utilitária acesso ao localStorage
+const storage = {
+  get(key, defaultValue = null) {
+    return localStorage.getItem(key) || defaultValue;
+  },
+
+  set(key, value) {
+    localStorage.setItem(key, value);
+  },
+
+  remove(key) {
+    localStorage.removeItem(key);
+  }
+};
+
+// Evento carregameto da página
 document.addEventListener('DOMContentLoaded', init);
 
 // Eventos adicionados ao carregar a pagina
@@ -22,17 +42,16 @@ function initFavoritos() {
   const favorito = document.getElementById('favorito');
 	
   btnFavoritos?.addEventListener('click', () => {
-	const munId = localStorage.getItem('munId') || '3524006';
-	municipio.value = munId;
-	form.requestSubmit();
+	municipio.value = storage.get('munId', DEFAULT_MUNICIPIO);
+	form?.requestSubmit();
   });
   
-  favorito?.addEventListener('change', () => {
-    if (favorito.checked && municipio.value) {
-      localStorage.setItem('munId', municipio.value);
-    } else {
-      localStorage.removeItem('munId');
+  favorito?.addEventListener('change', ({target}) => {
+    if (target.checked && municipio.value) {
+      storage.set('munId', municipio.value);
+	  return;
     }
+    storage.remove('munId');
   });
   
 }
@@ -52,10 +71,15 @@ function initUsuario() {
   const btnSalvar = document.getElementById('btnSalvarUsuario');
   const modalUsuario = document.getElementById('usuarioModal');
   const nome = document.getElementById('usuarioNome');
+
+  // Instanciar Janela Modal  
+  if (!modalUsuario || typeof bootstrap === 'undefined') {
+    return;
+  }
   const modal = new bootstrap.Modal(modalUsuario);
 
-  modalUsuario.addEventListener('shown.bs.modal', () => {
-    nome.value = sessionStorage.getItem('usuarioNome') || 'Usuário';
+  modalUsuario?.addEventListener('shown.bs.modal', () => {
+    nome.value = sessionStorage.getItem('usuarioNome') || DEFAULT_USER;
     nome.focus();
     nome.select();
   });
@@ -64,23 +88,30 @@ function initUsuario() {
 	modal.show();
   });
 
-  btnSalvar.addEventListener('click', () => {
-    sessionStorage.setItem('usuarioNome', nome.value);
-	nomeUsuario.textContent = nome.value || 'Usuário';
+  btnSalvar?.addEventListener('click', () => {
+	const novoNome = nome.value.trim() || DEFAULT_USER;
+    sessionStorage.setItem('usuarioNome', novoNome);
+	nomeUsuario.textContent = nome.value || DEFAULT_USER;
     modal.hide();
   });
 }
 
 // Inicializa botão de tema claro/escuro
 function initButtonTheme() {
+	
   const html = document.documentElement;
-  localStorage.setItem('theme', html.getAttribute('data-bs-theme'));
-
-  document.getElementById('themeToggle').addEventListener('click', () => {
-    const current = html.getAttribute('data-bs-theme') || 'light';
-    const next = current === 'dark' ? 'light' : 'dark';
+  const themeIcon = document.getElementById('themeIcon');
+  const themeToggle = document.getElementById('themeToggle');
+  
+  const savedTheme = storage.get('theme', 'light');
+  html.setAttribute('data-bs-theme', savedTheme);
+  themeIcon.className = savedTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+	
+  themeToggle?.addEventListener('click', () => {
+    const next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
     html.setAttribute('data-bs-theme', next);
-    localStorage.setItem('theme', next);
-	document.getElementById('themeIcon').className = next === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+    storage.set('theme', next);
+	themeIcon.className = next === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
   });
+
 }
