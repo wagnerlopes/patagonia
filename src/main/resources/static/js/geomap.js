@@ -85,7 +85,14 @@ function bindEvents() {
       calcularDistanciaLocal();
     });
   }
-	
+
+  const btNavegar = document.getElementById('btNavegar');
+  if (btNavegar) {
+    btNavegar.addEventListener('click', (e) => {
+      navegarAoDestino();
+    });
+  }
+  	
   // adiciona evento de clique no mapa
   App.map.on('click', function(e) {
     const lat = e.latlng.lat;
@@ -222,7 +229,7 @@ function initMap() {
   var distanciaKm = (distanciaMetros / 1000).toFixed(1);
 
   const rota = L.polyline([marcadorDF.getLatLng(), marcadorSP.getLatLng()], {color: 'red'}).bindPopup(`Rota Brasília → São Paulo<br>Distância: ${distanciaKm} Km`);
-  
+
   // Adiciona marcadores padrão ao mapa
   marcadorIT.addTo(App.map);
   marcadorDF.addTo(App.map);
@@ -264,7 +271,6 @@ function initMap() {
   }).addTo(App.map);
 
 }
-
 
 // Função chamada ao selecionar municipio de origem ou destino
 async function carregarLocalidades(ibgeId, htmlSelectId) {
@@ -336,6 +342,36 @@ async function calcularDistanciaLocal() {
 		rota.openPopup();
   }
 }
+
+// Função chamada ao clicar btNavegar (entre ponto clicado informando Azm/Dist)
+async function navegarAoDestino() {
+  const latitude = document.getElementById("lat2").value;
+  const longitude = document.getElementById("lon2").value;
+  
+  const azimute = parseFloat(prompt("Informe o azimute magnético:"));
+  if (isNaN(azimute)) {
+    alert("Azimute inválido");
+    return;
+  }
+
+  const distancia = parseFloat(prompt("Informe a distância (km):"));
+  if (isNaN(distancia)) {
+    alert("Distância inválida");
+    return;
+  }
+  
+  const data = await getPontoRemoto(latitude, longitude, azimute, distancia);
+  if (data) {
+  	console.log("Info: ", data);
+	const lat2 = Number.isNaN(data.lat) ? "Valor inválido" : Number(data.lat).toFixed(6);
+	const lon2 = Number.isNaN(data.lon) ? "Valor inválido" : Number(data.lon).toFixed(6);
+    const fim = L.marker([lat2, lon2]);
+    const linha = L.polyline([[latitude, longitude], fim.getLatLng()], {color: 'red'});
+    fim.addTo(App.layerLocais);
+    linha.addTo(App.layerLocais);
+  }
+}
+
 
 /* ------------------------- */
 /* Chamadas da API Babilonia */
@@ -424,7 +460,7 @@ async function getLocalidades(ibgeId) {
 async function getDistanciaLocal(lat1, lon1, lat2, lon2) {
   try {
 	
-    const response = await fetch(`https://patagonia.local:8443/distancia?lat1=${lat1}&lon1=${lon1}&alt1=1&lat2=${lat2}&lon2=${lon2}&alt2=1`, {
+    const response = await fetch(`https://patagonia.local:8443/distancias/vincenty?lat1=${lat1}&lon1=${lon1}&alt1=1&lat2=${lat2}&lon2=${lon2}&alt2=1`, {
       method: "GET"
     });
 	
@@ -436,6 +472,26 @@ async function getDistanciaLocal(lat1, lon1, lat2, lon2) {
     return data;
   } catch (error) {
     console.error("Erro calculando distância: ", error);
+    return null;
+  }
+}
+
+// Chamada da API Local ponto remoto (origem, azm, dist)
+async function getPontoRemoto(lat1, lon1, azm, dist) {
+  try {
+	
+    const response = await fetch(`https://patagonia.local:8443/navegacao?lat1=${lat1}&lon1=${lon1}&azm=${azm}&dist=${dist}`, {
+      method: "GET"
+    });
+	
+    if (!response.ok) {
+      throw new Error("Erro na requisição: " + response.status);
+    }
+    
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erro ao navegar: ", error);
     return null;
   }
 }
