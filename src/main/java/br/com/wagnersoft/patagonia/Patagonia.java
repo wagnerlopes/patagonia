@@ -15,7 +15,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author Wagner Lopes
  */
 @SpringBootApplication
-public class Patagonia implements ApplicationRunner{
+public class Patagonia implements ApplicationRunner {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(Patagonia.class);
 
@@ -23,7 +23,7 @@ public class Patagonia implements ApplicationRunner{
   public void run(ApplicationArguments args) throws Exception {
     try {
       if (args.containsOption("skipInit")) {
-        LOGGER.info("Inicialização de dados ignorada por parâmetro.");
+        LOGGER.warn("Inicialização de dados ignorada por parâmetro.");
         return;
       }
     } catch (Exception e) {
