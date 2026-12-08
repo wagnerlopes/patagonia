@@ -1,8 +1,9 @@
-/******************************
- * Geo Map - Inicializa o Mapa
- * - Configura os botoes
- * - Chama info na API remota 
- ******************************/
+/*******************************
+ * Geodesia
+ * - Inicializa Open Street Map
+ * - Configura evento dos botões
+ * - Chamada de API remota 
+ *******************************/
 
 const App = {
   map: null,
@@ -492,26 +493,6 @@ async function getPontoRemoto(lat1, lon1, azm, dist) {
     return data;
   } catch (error) {
     console.error("Erro ao navegar: ", error);
-    return null;
-  }
-}
-
-// Chamada da API Local Mun Info
-async function getMunInfo(id) {
-  try {
-	
-    const response = await fetch(`https://patagonia.local:8443/geomap/muninfo?id=${id}`, {
-      method: "GET"
-    });
-	
-    if (!response.ok) {
-      throw new Error("Erro na requisição: " + response.status);
-    }
-    
-    const dados = await response.json();
-    return dados;
-  } catch (error) {
-    console.error("Erro Mun Info: ", error);
     return null;
   }
 }
