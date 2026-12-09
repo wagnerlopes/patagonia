@@ -9,10 +9,10 @@
       <div class="row g-2 align-items-end">
 
         <div class="col-md-4">
-          <label for="municipio" class="form-label text-white fw-semibold">Consulta de Localidades</label>
+          <label for="munOri" class="form-label text-white fw-semibold">Consulta de Localidades</label>
           <div class="input-group input-group-sm">
             <span class="input-group-text">Origem</span>
-            <select id="munOri" name="munOri" class="form-select form-select-sm">
+            <select id="munOri" class="form-select form-select-sm">
               <option value="">Selecione um município...</option>
               <option th:each="m : ${allMunicipios}" th:value="${m.key}" th:text="${m.value}"></option>
             </select>
@@ -22,7 +22,7 @@
         <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
-            <select id="origemId" name="origemId" class="form-select form-select-sm"></select>
+            <select id="origemId" class="form-select form-select-sm"></select>
           </div>
         </div>
 
@@ -33,7 +33,7 @@
         <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text">Destino</span>
-            <select id="munDes" name="munDes" class="form-select form-select-sm">
+            <select id="munDes" class="form-select form-select-sm">
               <option value="">Selecione um município...</option>
               <option th:each="m : ${allMunicipios}" th:value="${m.key}" th:text="${m.value}"></option>
             </select>
@@ -43,12 +43,12 @@
         <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
-            <select id="destinoId" name="destinoId" class="form-select form-select-sm"></select>
+            <select id="destinoId" class="form-select form-select-sm"></select>
           </div>
         </div>
 
         <div class="col-sm-2">
-          <button type="button" class="btn btn-success btn-sm w-100" id="btCalc" title="Distância entre as localidades"><i class="bi bi-arrows-angle-expand"></i> Distância</button>
+          <button type="button" class="btn btn-success btn-sm w-100" id="btDistancia" title="Distância entre as localidades"><i class="bi bi-arrows-angle-expand"></i> Distância</button>
         </div>
 
       </div>
@@ -59,23 +59,23 @@
           <label for="municipio" class="form-label text-white fw-semibold">Locais Selecionados (Clique no mapa)</label>
           <div class="input-group input-group-sm">
             <span class="input-group-text">Lat1</span>
-            <input type="text" class="form-control form-control-sm me-1" id="lat1">
+            <input type="text" class="form-control form-control-sm me-1 coord" id="lat1">
             <span class="input-group-text">Lon1</span>
-            <input type="text" class="form-control form-control-sm" id="lon1">
+            <input type="text" class="form-control form-control-sm coord" id="lon1">
           </div>
         </div>
 
         <div class="col-sm-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text">Lat2</span>
-            <input type="text" class="form-control form-control-sm me-1" id="lat2">
+            <input type="text" class="form-control form-control-sm me-1 coord" id="lat2">
             <span class="input-group-text">Lon2</span>
-            <input type="text" class="form-control form-control-sm" id="lon2">
+            <input type="text" class="form-control form-control-sm coord" id="lon2">
           </div>
         </div>
 
         <div class="col-sm-2">
-          <button type="button" class="btn btn-success btn-sm w-100" id="btCalcDist" title="Azimute e distância entre os pontos"><i class="bi bi-compass"></i> Azimute e Distância</button>
+          <button type="button" class="btn btn-success btn-sm w-100" id="btAzimuteDistancia" title="Azimute e distância entre os pontos"><i class="bi bi-compass"></i> Azimute e Distância</button>
         </div>
 
         <div class="col-sm-2">
