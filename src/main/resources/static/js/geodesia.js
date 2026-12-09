@@ -80,38 +80,45 @@ function bindEvents() {
 	  console.error(erro);	
 	}
   });
-  
-  const btDistancia = document.getElementById('btDistancia');
-  btDistancia?.addEventListener('click', (e) => {
+
+  document.getElementById('btLimpar')?.addEventListener('click', (e) => {
+    console.log("Clicado: " + e.currentTarget.textContent.trim());
+    App?.layerLocais?.clearLayers();
+    App.localOrigem = null;
+    App.localDestino = null;
+    App.dom.origemId.selectedIndex = 0;
+    App.dom.destinoId.selectedIndex = 0;
+    document.querySelectorAll('.coord').forEach(input => input.value = '');	
+    console.clear();
+  });
+    
+  document.getElementById('btDistancia')?.addEventListener('click', (e) => {
 	console.log("Clicado: " + e.currentTarget.textContent.trim());
     distanciaLocalidades();
   });
   
-  const btLimpar = document.getElementById('btLimpar');
-  btLimpar?.addEventListener('click', (e) => {
-	console.log("Clicado: " + e.currentTarget.textContent.trim());
-    App?.layerLocais?.clearLayers();
-	App.localOrigem = null;
-	App.localDestino = null;
-	App.dom.origemId.selectedIndex = 0;
-	App.dom.destinoId.selectedIndex = 0;
-	document.querySelectorAll('.coord').forEach(input => input.value = '');	
-	console.clear();
-  });
-
-  const btAzimDist = document.getElementById('btAzimuteDistancia');
-  btAzimDist?.addEventListener('click', (e) => {
+  document.getElementById('btAzimuteDistancia')?.addEventListener('click', (e) => {
 	console.log("Clicado: " + e.currentTarget.textContent.trim());
     azimuteDistanciaPontos();
   });
 
-  const btNavegar = document.getElementById('btNavegar');
-  btNavegar?.addEventListener('click', (e) => {
+  document.getElementById('btNavegar')?.addEventListener('click', (e) => {
     console.log("Clicado: " + e.currentTarget.textContent.trim());
     navegarAoDestino();
   });
 
-  const m =  App.map;  	
+  const m =  App.map;
+
+  document.getElementById('spanOrigem')?.addEventListener('click', (e) => {
+	console.log("Clicado: " + e.currentTarget.textContent.trim());
+	m.setView(App.localOrigem?.coords, 10);
+  });
+
+  document.getElementById('spanDestino')?.addEventListener('click', (e) => {
+	console.log("Clicado: " + e.currentTarget.textContent.trim());
+    m.setView(App.localDestino?.coords, 10);
+  });
+    
   // adiciona evento de clique no mapa
   m.on('click', function(e) {
     const lat = e.latlng.lat;
@@ -336,7 +343,8 @@ async function navegarAoLocal(id) {
   // Adiciona marcador
   L.marker(local.coords)
    .addTo(App.layerLocais)
-   .bindPopup(`<b>Localidade: ${local.nome}</b><br>Município: ${local.municipio} - ${local.uf} (${local.munIbgeId})<br>Distrito: ${local.distrito}<br>Microrregião: ${local.microrregiao}<br>Mesorregião: ${local.mesorregiao}`);
+   .bindPopup(`<b>Localidade: ${local.nome}</b><br>Município: ${local.municipio} - ${local.uf} (${local.munIbgeId})<br>Distrito: ${local.distrito}<br>Microrregião: ${local.microrregiao}<br>Mesorregião: ${local.mesorregiao}`)
+   .openPopup();
 
    return local;
 }
@@ -404,7 +412,7 @@ async function azimuteDistanciaPontos() {
   
 }
 
-// Função chamada ao clicar btNavegar (entre ponto clicado informando Azm/Dist)
+// Determina rota para navegar ao destino informando Azm/Dist
 async function navegarAoDestino() {
 
   const d = App.dom;
