@@ -13,7 +13,7 @@
 <body>
 
   <!-- Header -->
-  <header th:replace="~{fragments/layout-default :: header(~{fragments/header-geomap :: headerContent})}"></header>
+  <header th:replace="~{fragments/layout-default :: header(~{fragments/header-geodesia :: headerContent})}"></header>
 
   <!-- Área do Mapa Geográfico -->
   <section>  
@@ -41,7 +41,7 @@
 
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
-  <script src="../js/geomap.js" th:src="@{/js/geomap.js}"></script>
+  <script src="../js/geomap.js" th:src="@{/js/geodesia.js}"></script>
 
 </body>
 
