@@ -14,14 +14,7 @@ const App = {
   localOrigem: null,
   localDestino: null,
     
-  dom: {
-	origemId: null,
-	destinoId: null,
-	lat1: null,
-    lon1: null,
-    lat2: null,
-    lon2: null
-  }
+  dom: {}
 
 };
 
@@ -35,27 +28,48 @@ function init() {
       throw new Error('Falha ao inicializar o mapa');
   }
 
-  const d = App.dom;
-  d.origemId = document.getElementById('origemId');
-  d.destinoId = document.getElementById('destinoId');
-  d.lat1 = document.getElementById('lat1');
-  d.lon1 = document.getElementById('lon1');
-  d.lat2 = document.getElementById('lat2');
-  d.lon2 = document.getElementById('lon2');
-      
+  cacheDom();
   bindEvents();
+}
+
+// Armazenar objetos DOM
+function cacheDom() {
+
+  App.dom = {
+	
+    btAzimuteDistancia: document.getElementById('btAzimuteDistancia'),
+	btDistancia: document.getElementById('btDistancia'),
+	btLimpar: document.getElementById('btLimpar'),
+	btNavegar: document.getElementById('btNavegar'),
+
+	munOrigem: document.getElementById('munOri'),
+	munDestino: document.getElementById('munDes'),
+	
+    origemId: document.getElementById('origemId'),
+    destinoId: document.getElementById('destinoId'),
+
+	spanOrigem: document.getElementById('spanOrigem'),
+	spanDestino: document.getElementById('spanOrigem'),
+			
+    lat1: document.getElementById('lat1'),
+    lon1: document.getElementById('lon1'),
+    lat2: document.getElementById('lat2'),
+    lon2: document.getElementById('lon2')
+  };
 }
 
 // Inicializar eventos
 function bindEvents() {
 
-  document.getElementById('munOri')?.addEventListener('change', (e) => {
+  const d = App.dom;
+  
+  d.munOrigem?.addEventListener('change', (e) => {
     const id = e.target.value;
 	console.log("Municipio (ID) = " + id);
     listarLocalidades(id, 'origemId');
   });
   
-  App.dom.origemId?.addEventListener('change', async (e) => {
+  d.origemId?.addEventListener('change', async (e) => {
     const id = e.target.value;
     console.log("Origem (ID) = " + id);
 	try {
@@ -65,13 +79,13 @@ function bindEvents() {
 	}
   });
   
-  document.getElementById('munDes')?.addEventListener('change', (e) => {
+  d.munDestino?.addEventListener('change', (e) => {
     const id = e.target.value;
 	console.log("Municipio (ID) = " + id);
     listarLocalidades(id, 'destinoId');
   });
   
-  App.dom.destinoId?.addEventListener('change', async (e) => {
+  d.destinoId?.addEventListener('change', async (e) => {
     const id = e.target.value;
     console.log("Destino (ID) = " + id);
 	try {
@@ -81,7 +95,7 @@ function bindEvents() {
 	}
   });
 
-  document.getElementById('btLimpar')?.addEventListener('click', (e) => {
+  d.btLimpar?.addEventListener('click', (e) => {
     console.log("Clicado: " + e.currentTarget.textContent.trim());
     App?.layerLocais?.clearLayers();
     App.localOrigem = null;
@@ -92,29 +106,29 @@ function bindEvents() {
     console.clear();
   });
     
-  document.getElementById('btDistancia')?.addEventListener('click', (e) => {
+  d.btDistancia?.addEventListener('click', (e) => {
 	console.log("Clicado: " + e.currentTarget.textContent.trim());
     distanciaLocalidades();
   });
   
-  document.getElementById('btAzimuteDistancia')?.addEventListener('click', (e) => {
+  d.btAzimuteDistancia?.addEventListener('click', (e) => {
 	console.log("Clicado: " + e.currentTarget.textContent.trim());
     azimuteDistanciaPontos();
   });
 
-  document.getElementById('btNavegar')?.addEventListener('click', (e) => {
+  d.btNavegar?.addEventListener('click', (e) => {
     console.log("Clicado: " + e.currentTarget.textContent.trim());
     navegarAoDestino();
   });
 
   const m =  App.map;
 
-  document.getElementById('spanOrigem')?.addEventListener('click', (e) => {
+  d.spanOrigem?.addEventListener('click', (e) => {
 	console.log("Clicado: " + e.currentTarget.textContent.trim());
 	m.setView(App.localOrigem?.coords, 10);
   });
 
-  document.getElementById('spanDestino')?.addEventListener('click', (e) => {
+  d.spanDestino?.addEventListener('click', (e) => {
 	console.log("Clicado: " + e.currentTarget.textContent.trim());
     m.setView(App.localDestino?.coords, 10);
   });
@@ -384,6 +398,7 @@ async function distanciaLocalidades() {
 // Função chamada ao clicar no botão azimute e distância (entre os pontos clicados)
 async function azimuteDistanciaPontos() {
   try {
+	
 	const d = App.dom;
     const lat1 = d.lat1.value.trim();
     const lon1 = d.lon1.value.trim();
