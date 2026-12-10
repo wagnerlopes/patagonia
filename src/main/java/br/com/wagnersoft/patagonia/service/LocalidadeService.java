@@ -37,7 +37,7 @@ public class LocalidadeService {
   public LocalidadeService(AppProperties appProperties) {
     this.appProperties = appProperties;
     initCache();
-    LOGGER.info("Cache de localidades: {}", cache.size());
+    LOGGER.info("Cache de localidades: {}",  cache == null ? "N/D" : cache.size());
   }
 
   public Map<Integer, String> mapAll() {
