@@ -6,9 +6,14 @@
   height: 1rem;
 }
 
+/* Prpriedades visuais do Map - Leafflet */
 #map {
-  height: 500px;
-  width: 100%;
+width: 100%;
+  height: calc(100vh - 340px);
+  min-height: 500px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #ddd;
 }
 
 /* evita menu dropdown espanda o header */
