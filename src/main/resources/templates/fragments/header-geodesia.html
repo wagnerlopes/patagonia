@@ -9,10 +9,10 @@
       <div class="row g-2 align-items-end">
 
         <div class="col-md-4">
-          <label for="munOri" class="form-label text-white fw-semibold">Consulta de Localidades</label>
+          <label for="munOrigem" class="form-label text-white fw-semibold">Consulta de Localidades</label>
           <div class="input-group input-group-sm">
             <span class="input-group-text">Origem</span>
-            <select id="munOri" class="form-select form-select-sm">
+            <select id="munOrigem" class="form-select form-select-sm" data-localidade="origemId">
               <option value="">Selecione um município...</option>
               <option th:each="m : ${allMunicipios}" th:value="${m.key}" th:text="${m.value}"></option>
             </select>
@@ -22,7 +22,7 @@
         <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text" id="spanOrigem"><i class="bi bi-geo-alt"></i></span>
-            <select id="origemId" class="form-select form-select-sm"></select>
+            <select id="origemId" class="form-select form-select-sm" data-info="localOrigem"></select>
           </div>
         </div>
 
@@ -33,7 +33,7 @@
         <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text">Destino</span>
-            <select id="munDes" class="form-select form-select-sm">
+            <select id="munDestino" class="form-select form-select-sm" data-localidade="destinoId">
               <option value="">Selecione um município...</option>
               <option th:each="m : ${allMunicipios}" th:value="${m.key}" th:text="${m.value}"></option>
             </select>
@@ -43,7 +43,7 @@
         <div class="col-md-4">
           <div class="input-group input-group-sm">
             <span class="input-group-text" id="spanDestino"><i class="bi bi-geo-alt"></i></span>
-            <select id="destinoId" class="form-select form-select-sm"></select>
+            <select id="destinoId" class="form-select form-select-sm" data-info="localDestino"></select>
           </div>
         </div>
 

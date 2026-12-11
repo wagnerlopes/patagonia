@@ -21,18 +21,14 @@ const App = {
 document.addEventListener('DOMContentLoaded', init);
 
 function init() {
-	
   initMap();
-
-  if (!(App.map instanceof L.Map)) {
-      throw new Error('Falha ao inicializar o mapa');
-  }
-
   cacheDom();
   bindEvents();
 }
 
-// Armazenar objetos DOM
+/* ------------------- */
+/* Objetos do DOM      */
+/* ------------------- */
 function cacheDom() {
 
   App.dom = {
@@ -42,136 +38,20 @@ function cacheDom() {
 	btLimpar: document.getElementById('btLimpar'),
 	btNavegar: document.getElementById('btNavegar'),
 
-	munOrigem: document.getElementById('munOri'),
-	munDestino: document.getElementById('munDes'),
+	munOrigem: document.getElementById('munOrigem'),
+	munDestino: document.getElementById('munDestino'),
 	
     origemId: document.getElementById('origemId'),
     destinoId: document.getElementById('destinoId'),
 
 	spanOrigem: document.getElementById('spanOrigem'),
-	spanDestino: document.getElementById('spanOrigem'),
+	spanDestino: document.getElementById('spanDestino'),
 			
     lat1: document.getElementById('lat1'),
     lon1: document.getElementById('lon1'),
     lat2: document.getElementById('lat2'),
     lon2: document.getElementById('lon2')
   };
-}
-
-// Inicializar eventos
-function bindEvents() {
-
-  const d = App.dom;
-  
-  d.munOrigem?.addEventListener('change', (e) => {
-    const id = e.target.value;
-	console.log("Municipio (ID) = " + id);
-    listarLocalidades(id, 'origemId');
-  });
-  
-  d.origemId?.addEventListener('change', async (e) => {
-    const id = e.target.value;
-    console.log("Origem (ID) = " + id);
-	try {
-	  App.localOrigem = await navegarAoLocal(id);
-	} catch (erro){
-      console.error(erro);	
-	}
-  });
-  
-  d.munDestino?.addEventListener('change', (e) => {
-    const id = e.target.value;
-	console.log("Municipio (ID) = " + id);
-    listarLocalidades(id, 'destinoId');
-  });
-  
-  d.destinoId?.addEventListener('change', async (e) => {
-    const id = e.target.value;
-    console.log("Destino (ID) = " + id);
-	try {
-	  App.localDestino = await navegarAoLocal(id);
-	} catch (erro){
-	  console.error(erro);	
-	}
-  });
-
-  d.btLimpar?.addEventListener('click', (e) => {
-    console.log("Clicado: " + e.currentTarget.textContent.trim());
-    App?.layerLocais?.clearLayers();
-    App.localOrigem = null;
-    App.localDestino = null;
-    App.dom.origemId.selectedIndex = 0;
-    App.dom.destinoId.selectedIndex = 0;
-    document.querySelectorAll('.coord').forEach(input => input.value = '');	
-    console.clear();
-  });
-    
-  d.btDistancia?.addEventListener('click', (e) => {
-	console.log("Clicado: " + e.currentTarget.textContent.trim());
-    distanciaLocalidades();
-  });
-  
-  d.btAzimuteDistancia?.addEventListener('click', (e) => {
-	console.log("Clicado: " + e.currentTarget.textContent.trim());
-    azimuteDistanciaPontos();
-  });
-
-  d.btNavegar?.addEventListener('click', (e) => {
-    console.log("Clicado: " + e.currentTarget.textContent.trim());
-    navegarAoDestino();
-  });
-
-  const m =  App.map;
-
-  d.spanOrigem?.addEventListener('click', (e) => {
-	console.log("Clicado: " + e.currentTarget.textContent.trim());
-	m.setView(App.localOrigem?.coords, 10);
-  });
-
-  d.spanDestino?.addEventListener('click', (e) => {
-	console.log("Clicado: " + e.currentTarget.textContent.trim());
-    m.setView(App.localDestino?.coords, 10);
-  });
-    
-  // adiciona evento de clique no mapa
-  m.on('click', function(e) {
-    const lat = e.latlng.lat;
-    const lng = e.latlng.lng;
-
-    // mostra no console
-    console.log("Coordenadas clicadas:", lat, lng);
-
-	const d = App.dom;
-	// Salva coordenadas anteriores
-	d.lat1.value = d.lat2.value;
-	d.lon1.value = d.lon2.value;
-
-	// Coordenadas atuais do ponto clicado  	
-	d.lat2.value = lat;
-	d.lon2.value = lng;
-	
-    // Cria marcador no ponto clicado
-    L.marker([lat, lng])
-      .bindPopup(`Coordenadas: ${lat.toFixed(5)}, ${lng.toFixed(5)}`)
-      .addTo(App.layerLocais)
-      .openPopup();
-  });
-
-  // Obtendo localização aproximada pelo navegador
-  m.locate({setView: true, maxZoom: 16, enableHighAccuracy: true});
-
-  m.on('locationfound', function(e) {
-    L.marker(e.latlng)
-     .addTo(m)
-     .bindPopup('Local atual aproximado')
-     .openPopup();
-	App.localizacaoAtual = e.latlng;
-  });
-
-  m.on('locationerror', function(e) {
-      alert(e.message);
-  });
-
 }
 
 // Inicializa o Mapa
@@ -231,6 +111,11 @@ function initMap() {
 
   // Inicia o mapa e centraliza mapa no ponto default view nivel 10
   App.map = L.map('map').setView(locais_array[1].coords, 10);
+  
+  if (!(App.map instanceof L.Map)) {
+      throw new Error('Falha ao inicializar o mapa');
+  }
+  
   const m = App.map;
 
   // Cria grupo de camadas de pontos relevantes
@@ -313,14 +198,76 @@ function initMap() {
     metric: true            // ativa metros/km
   }).addTo(m);
 
+  // Obtendo localização aproximada pelo navegador
+  m.locate({setView: true, maxZoom: 16, enableHighAccuracy: true});
+
+  m.on('locationfound', function(e) {
+    L.marker(e.latlng)
+     .addTo(m)
+     .bindPopup('Local atual aproximado')
+     .openPopup();
+    App.localizacaoAtual = e.latlng;
+  });
+
+  m.on('locationerror', function(e) {
+    alert(e.message);
+  });
+
+}
+
+/* ------------------- */
+/* Registro de Eventos */
+/* ------------------- */
+function bindEvents() {
+
+  const d = App.dom;
+  
+  d.btAzimuteDistancia?.addEventListener('click', onAzimuteDistanciaClick);
+  d.btDistancia?.addEventListener('click', onDistanciaClick);
+  d.btLimpar?.addEventListener('click', onLimparClick);
+  d.btNavegar?.addEventListener('click', onNavegarClick);
+  d.munOrigem?.addEventListener('change', onMunicipioChange);
+  d.munDestino?.addEventListener('change', onMunicipioChange);
+  d.origemId?.addEventListener('change', onLocalidadeChange);
+  d.destinoId?.addEventListener('change', onLocalidadeChange);
+  d.spanOrigem?.addEventListener('click', onSpanClick);
+  d.spanDestino?.addEventListener('click', onSpanClick);
+
+  App.map.on('click', onMapClick);
+}
+
+function onSpanClick(e) {
+  console.log(`Clicado: ${e.currentTarget.id}`);
+  const inputGroup = e.currentTarget.closest('.input-group'); 
+  const id = inputGroup.querySelector('select').dataset.info;
+  console.log(id);
+  if (id === 'localOrigem')
+    App.map.setView(App.localOrigem?.coords, 10);
+  if (id === 'localDestino')
+    App.map.setView(App.localDestino?.coords, 10);
+}
+
+// Limpeza da tela do mapa
+function onLimparClick(e) {
+  App?.layerLocais?.clearLayers();
+  App.localOrigem = null;
+  App.localDestino = null;
+  App.dom.origemId.selectedIndex = 0;
+  App.dom.destinoId.selectedIndex = 0;
+  document.querySelectorAll('.coord').forEach(input => input.value = '');	
+  console.clear();
+  console.log(`Clicado: ${e.currentTarget.textContent.trim()}`);
 }
 
 // Ao selecionar um municipio carrega a lista de localidades
-async function listarLocalidades(ibgeId, htmlSelectId) {
+async function onMunicipioChange(e) {
   try {
-    const localidades = await listarLocalidadesMunicipio(ibgeId);
+	const ibgeId = e.currentTarget.value;
+	console.log(`IBGE ID: ${ibgeId}`);
+	
+	const localidades = await listarLocalidadesMunicipio(ibgeId);
 
-    const select = document.getElementById(htmlSelectId);
+    const select = document.getElementById(e.target.dataset.localidade);
 
     // Limpa opções existentes
     select.innerHTML = '<option value="">Selecione a localidade...</option>';
@@ -340,64 +287,41 @@ async function listarLocalidades(ibgeId, htmlSelectId) {
 }
 
 // Ao selecionar localidade na lista navega para o local
-async function navegarAoLocal(id) {
-
-  const local = await consultarLocal(id);
-
-  if (!local?.coords) {
-    alert('Localidade não encontrada.');
-    return;
-  }
-
-  console.log(local);
-
-  // Centraliza no ponto
-  App.map.flyTo(local.coords, 10);
-
-  // Adiciona marcador
-  L.marker(local.coords)
-   .addTo(App.layerLocais)
-   .bindPopup(`<b>Localidade: ${local.nome}</b><br>Município: ${local.municipio} - ${local.uf} (${local.munIbgeId})<br>Distrito: ${local.distrito}<br>Microrregião: ${local.microrregiao}<br>Mesorregião: ${local.mesorregiao}`)
-   .openPopup();
-
-   return local;
-}
-
-// Ao clicar no botão distancia
-async function distanciaLocalidades() {
+async function onLocalidadeChange(e) {
   try {
+    const id = e.target.value;
+    console.log("Origem (ID) = " + id);
 	
-	const origemId = App.dom.origemId?.value.trim();
-    const destinoId = App.dom.destinoId?.value.trim();
-	
-    if (!origemId || !destinoId) {
-      alert("Informe a origem e o destino.");
+    const local = await consultarLocal(id);
+
+    if (!local?.coords) {
+      alert('Localidade não encontrada.');
       return;
     }
-	
-    const data = await consultarDistancia(origemId, destinoId);
 
-	if (!data?.origem || !data?.destino || typeof data?.distancia !== 'number') {
-	  alert('Não foi possível calcular a distância.');
-	  return;
-	}
-			
-    console.log("Distância = ", data);
-    const info = `<ul><li>Origem: ${data.origem}</li><li>Destino: ${data.destino}</li><li>Distância: ${data.distancia.toLocaleString('pt-BR')} ${data.unidade}</li></ul>`
-    const rota = L.polyline([App.localOrigem.coords, App.localDestino.coords], {color: 'red'}).bindPopup(info);
-    rota.addTo(App.layerLocais);
-    App.map.fitBounds(rota.getBounds());
-    rota.openPopup();
+    console.log(local);
 
-  } catch (erro) {
-    console.error('Erro ao consultar distância:', erro);
-  }	
+    // Centraliza no ponto
+    App.map.flyTo(local.coords, 10);
 
+    // Adiciona marcador
+    L.marker(local.coords)
+     .addTo(App.layerLocais)
+     .bindPopup(`<b>Localidade: ${local.nome}</b><br>Município: ${local.municipio} - ${local.uf} (${local.munIbgeId})<br>Distrito: ${local.distrito}<br>Microrregião: ${local.microrregiao}<br>Mesorregião: ${local.mesorregiao}`)
+     .openPopup();
+
+	 if (e.target.dataset.info === 'localOrigem') App.localOrigem = local;
+     if (e.target.dataset.info === 'localDestino') App.localDestino = local;
+  } catch (erro){
+    console.error("Erro alterando localidade:", erro);
+  }
 }
 
 // Função chamada ao clicar no botão azimute e distância (entre os pontos clicados)
-async function azimuteDistanciaPontos() {
+async function onAzimuteDistanciaClick(e) {
   try {
+
+	console.log(`Clicado: ${e.currentTarget.textContent.trim()}`);
 	
 	const d = App.dom;
     const lat1 = d.lat1.value.trim();
@@ -427,9 +351,45 @@ async function azimuteDistanciaPontos() {
   
 }
 
-// Determina rota para navegar ao destino informando Azm/Dist
-async function navegarAoDestino() {
+// Ao clicar no botão distancia
+async function onDistanciaClick(e) {
+  try {
 
+	console.log(`Clicado: ${e.currentTarget.textContent.trim()}`);
+	
+	const origemId = App.dom.origemId?.value.trim();
+    const destinoId = App.dom.destinoId?.value.trim();
+	
+    if (!origemId || !destinoId) {
+      alert("Informe a origem e o destino.");
+      return;
+    }
+	
+    const data = await consultarDistancia(origemId, destinoId);
+
+	if (!data?.origem || !data?.destino || typeof data?.distancia !== 'number') {
+	  alert('Não foi possível calcular a distância.');
+	  return;
+	}
+			
+    console.log("Distância = ", data);
+    const info = `<ul><li>Origem: ${data.origem}</li><li>Destino: ${data.destino}</li><li>Distância: ${data.distancia.toLocaleString('pt-BR')} ${data.unidade}</li></ul>`
+    const rota = L.polyline([App.localOrigem.coords, App.localDestino.coords], {color: 'red'}).bindPopup(info);
+    rota.addTo(App.layerLocais);
+    App.map.fitBounds(rota.getBounds());
+    rota.openPopup();
+
+  } catch (erro) {
+    console.error('Erro ao consultar distância:', erro);
+  }	
+
+}
+
+// Determina rota para navegar ao destino informando Azm/Dist
+async function onNavegarClick(e) {
+
+  console.log(`Clicado: ${e.currentTarget.textContent.trim()}`);
+  
   const d = App.dom;
   const latitude = d.lat2.value.trim() || App.localizacaoAtual.lat;
   const longitude = d.lon2.value.trim() || App.localizacaoAtual.lng;
@@ -461,6 +421,31 @@ async function navegarAoDestino() {
     console.error('Erro ao consultar ponto remoto:', erro);
   }	
   
+}
+
+function onMapClick(e) {
+	
+  const lat = e.latlng.lat;
+  const lng = e.latlng.lng;
+
+  // mostra no console
+  console.log("Coordenadas clicadas:", lat, lng);
+
+  const d = App.dom;
+  
+  // Salva coordenadas anteriores
+  d.lat1.value = d.lat2.value;
+  d.lon1.value = d.lon2.value;
+
+  // Coordenadas atuais do ponto clicado  	
+  d.lat2.value = lat;
+  d.lon2.value = lng;
+
+  // Cria marcador no ponto clicado
+  L.marker([lat, lng])
+    .bindPopup(`Coordenadas: ${lat.toFixed(5)}, ${lng.toFixed(5)}`)
+    .addTo(App.layerLocais)
+    .openPopup();
 }
 
 /* ------------------------- */
