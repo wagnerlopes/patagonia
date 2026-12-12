@@ -27,7 +27,7 @@ function init() {
 }
 
 /* ------------------- */
-/* Objetos do DOM      */
+/* Objetos DOM (Ref)   */
 /* ------------------- */
 function cacheDom() {
 
@@ -54,10 +54,12 @@ function cacheDom() {
   };
 }
 
-// Inicializa o Mapa
+/* ------------------- */
+/*  Map (OSM) View Inf */
+/* ------------------- */
 function initMap() {
 
-  // Lista de locais padrão
+  // Informações de locais de interesse
   const locais_array = [
 	{
 	  nome: "Brasília",
@@ -111,13 +113,13 @@ function initMap() {
 
   // Inicia o mapa e centraliza mapa no ponto default view nivel 10
   App.map = L.map('map').setView(locais_array[1].coords, 10);
-  
-  if (!(App.map instanceof L.Map)) {
-      throw new Error('Falha ao inicializar o mapa');
-  }
-  
-  const m = App.map;
 
+  if (!(App.map instanceof L.Map)) {
+    throw new Error('Falha ao inicializar o mapa');
+  }
+
+  const m = App.map;
+  
   // Cria grupo de camadas de pontos relevantes
   App.layerEstacoes = L.layerGroup().addTo(m);
   App.layerLocais = L.layerGroup().addTo(m);
@@ -149,12 +151,12 @@ function initMap() {
   // Adiciona camada padrão (OSM)
   osm.addTo(m);
 
-  // Marcadores padrão e rota entre eles
+  // Define os marcadores padrão e a rota entre eles
   const marcadorDF = L.marker(locais_array[0].coords).bindPopup("<b>" + locais_array[0].nome + "</b><br>" + locais_array[0].descricao + "</b><br>" + locais_array[0].observacao);
   const marcadorSP = L.marker(locais_array[1].coords).bindPopup("<b>" + locais_array[1].nome + "</b><br>" + locais_array[1].descricao + "</b><br>" + locais_array[1].observacao);
   const marcadorIT = L.marker(locais_array[2].coords).bindPopup("<b>" + locais_array[2].nome + "</b><br>" + locais_array[2].descricao + "</b><br>" + locais_array[2].observacao);
-  var distanciaMetros = App.map.distance(locais_array[0].coords, locais_array[1].coords);
-  var distanciaKm = (distanciaMetros / 1000).toFixed(1);
+  const distanciaMetros = m.distance(locais_array[0].coords, locais_array[1].coords);
+  const distanciaKm = (distanciaMetros / 1000).toFixed(1);
 
   const rota = L.polyline([marcadorDF.getLatLng(), marcadorSP.getLatLng()], {color: 'red'}).bindPopup(`Rota Brasília → São Paulo<br>Distância: ${distanciaKm} Km`);
 
@@ -292,7 +294,7 @@ async function onLocalidadeChange(e) {
     const id = e.target.value;
     console.log("Origem (ID) = " + id);
 	
-    const local = await consultarLocal(id);
+    const local = await consultarLocalidade(id);
 
     if (!local?.coords) {
       alert('Localidade não encontrada.');
@@ -313,7 +315,7 @@ async function onLocalidadeChange(e) {
 	 if (e.target.dataset.info === 'localOrigem') App.localOrigem = local;
      if (e.target.dataset.info === 'localDestino') App.localDestino = local;
   } catch (erro){
-    console.error("Erro alterando localidade:", erro);
+    console.error(`Erro alterando localidade: ${erro.message}`);
   }
 }
 
@@ -451,71 +453,70 @@ function onMapClick(e) {
 /* ------------------------- */
 /* Chamadas da API Babilonia */
 /* ------------------------- */
+const Api = {
+
+  baseUrl: 'https://babilonia.local/api/v1',
+
+  headers: {
+    'x-api-key': '3f6988fd-feff-477a-9772-c2ceefda3b39'
+  },
+
+  async get(endpoint, params = {}) {
+	
+    try {
+		
+      const url = new URL(`${this.baseUrl}/${endpoint}`);
+
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: this.headers
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro HTTP ${response.status}`);
+      }
+
+      return response.json();
+	  
+    } catch (error) {
+      console.error(`Falha na comunicação com a API: ${error.message}`, error);
+      throw new Error('Serviço indisponível.');	
+    }
+  }
+
+};
 
 // Chamada assincrona da api remota localidade por ID
-async function consultarLocal(id) {
-  try {
-    const response = await fetch(`https://babilonia.local/api/v1/localidade/id?id=${id}`, {
-      method: "GET",
-      headers: {
-        "x-api-key": "3f6988fd-feff-477a-9772-c2ceefda3b39"
-      }   
-    });
-    if (!response.ok) {
-      throw new Error("Erro na requisição: " + response.status);
-    }
-    
-    const data = await response.json();
+async function consultarLocalidade(id) {
+	
+  const data = await Api.get('localidade/id',{id});
 
-    const local = { 
-      nome: data.properties.localidade,
-      coords: [data.geometry.coordinates[0], data.geometry.coordinates[1]], // Leaflet espera [lat, lon]
-	  municipio: data.properties.municipio,
-	  munIbgeId: data.properties.munIbgeID,
-      distrito: data.properties.distrito,
-      microrregiao: data.properties.microrregiao,
-      mesorregiao: data.properties.mesorregiao,
-      uf: data.properties.uf
-    };
-
-    return local;
-  } catch (error) {
-    console.error("Erro ao buscar localidade: ", error);
-    return null;
+  if (!data?.properties || !data?.geometry?.coordinates || data.geometry.coordinates.length < 2) {
+    throw new Error('Resposta inválida da API.');
   }
+
+  return {
+    nome: data.properties.localidade,
+    coords: [data.geometry.coordinates[0], data.geometry.coordinates[1]], // Leaflet espera [lat, lon]
+	municipio: data.properties.municipio,
+	munIbgeId: data.properties.munIbgeID,
+    distrito: data.properties.distrito,
+    microrregiao: data.properties.microrregiao,
+    mesorregiao: data.properties.mesorregiao,
+    uf: data.properties.uf
+  };
 }
 
 // Chamada da api remota distancia entre localidades por ID
 async function consultarDistancia(origemId, destinoId) {
-	
-    const response = await fetch(`https://babilonia.local/api/v1/localidade/distancia?origem=${origemId}&destino=${destinoId}`, {
-      method: "GET",
-      headers: {
-        "x-api-key": "3f6988fd-feff-477a-9772-c2ceefda3b39"
-      }   
-    });
-	
-	if (!response.ok) {
-	    throw new Error(`Erro HTTP ${response.status}`);
-	}
-	    
-    return response.json();
+  return Api.get('localidade/distancia', {origem: origemId, destino: destinoId});
 }
 
 // Chamada da api remota localidades de municipio por IBGE_ID
 async function listarLocalidadesMunicipio(ibgeId) {
-  const response = await fetch(`https://babilonia.local/api/v1/localidade/municipio?ibgeId=${ibgeId}`, {
-    method: "GET",
-    headers: {
-      "x-api-key": "3f6988fd-feff-477a-9772-c2ceefda3b39"
-    }   
-  });
-	
-  if (!response.ok) {
-    throw new Error(`Erro HTTP ${response.status}`);
-  }
-    
-  return response.json();
+  return Api.get('localidade/municipio', {ibgeId});
 }
 
 /* ------------------------- */
