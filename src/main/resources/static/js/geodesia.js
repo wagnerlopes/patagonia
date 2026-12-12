@@ -315,7 +315,7 @@ async function onLocalidadeChange(e) {
 	 if (e.target.dataset.info === 'localOrigem') App.localOrigem = local;
      if (e.target.dataset.info === 'localDestino') App.localDestino = local;
   } catch (erro){
-    console.error(`Erro alterando localidade: ${erro.message}`);
+	console.error('Erro alterando localidade:', erro);
   }
 }
 
@@ -348,7 +348,7 @@ async function onAzimuteDistanciaClick(e) {
 	  rota.openPopup();
     }
   } catch (erro) {
-    console.error('Erro ao consultar distância:', erro);
+    console.error('Erro consultando azimute/distância:', erro);
   }	
   
 }
@@ -382,12 +382,12 @@ async function onDistanciaClick(e) {
     rota.openPopup();
 
   } catch (erro) {
-    console.error('Erro ao consultar distância:', erro);
+    console.error('Erro consultando distância:', erro);
   }	
 
 }
 
-// Determina rota para navegar ao destino informando Azm/Dist
+// Ao clicar no botão navegar
 async function onNavegarClick(e) {
 
   console.log(`Clicado: ${e.currentTarget.textContent.trim()}`);
@@ -409,7 +409,7 @@ async function onNavegarClick(e) {
   }
   
   try {
-    const data = await consultarPontoRemoto(latitude, longitude, azimute, distancia);
+    const data = await consultarNavegacao(latitude, longitude, azimute, distancia);
     if (data) {
   	  console.log("Destino: ", data);
 	  const lat2 = Number.isNaN(data.lat) ? "Valor inválido" : Number(data.lat).toFixed(6);
@@ -420,17 +420,17 @@ async function onNavegarClick(e) {
       linha.addTo(App.layerLocais);
     }
   } catch (erro) {
-    console.error('Erro ao consultar ponto remoto:', erro);
+    console.error('Erro consultando navegação:', erro);
   }	
   
 }
 
+// Ao clicar no mapa
 function onMapClick(e) {
 	
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
 
-  // mostra no console
   console.log("Coordenadas clicadas:", lat, lng);
 
   const d = App.dom;
@@ -439,7 +439,7 @@ function onMapClick(e) {
   d.lat1.value = d.lat2.value;
   d.lon1.value = d.lon2.value;
 
-  // Coordenadas atuais do ponto clicado  	
+  // Coordenadas atuais do ponto clicado
   d.lat2.value = lat;
   d.lon2.value = lng;
 
@@ -451,22 +451,31 @@ function onMapClick(e) {
 }
 
 /* ------------------------- */
-/* Chamadas da API Babilonia */
+/* Chamadas das API Remotas  */
 /* ------------------------- */
 const Api = {
 
-  baseUrl: 'https://babilonia.local/api/v1',
-
+  baseUrls: {
+    default: 'https://patagonia.local:8443',
+    babilonia: 'https://babilonia.local/api/v1'
+  },
+	
   headers: {
     'x-api-key': '3f6988fd-feff-477a-9772-c2ceefda3b39'
   },
 
-  async get(endpoint, params = {}) {
+  async get(endpoint, params = {}, api = 'default') {
 	
     try {
-		
-      const url = new URL(`${this.baseUrl}/${endpoint}`);
 
+      const baseUrl = this.baseUrls[api];
+	  
+      const url = new URL(`${baseUrl}/${endpoint}`);
+
+	  if (!baseUrl) {
+	    throw new Error(`API "${api}" não encontrada`);
+	  }
+	  	  
       Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
 
       const response = await fetch(url, {
@@ -481,20 +490,20 @@ const Api = {
       return response.json();
 	  
     } catch (error) {
-      console.error(`Falha na comunicação com a API: ${error.message}`, error);
-      throw new Error('Serviço indisponível.');	
+      console.error(`Falha na comunicação com a API ${api}: ${error.message}`, error);
+      throw new Error(`Serviço da API ${api} indisponível.`);
     }
   }
 
 };
 
-// Chamada assincrona da api remota localidade por ID
+// API Babilonia consultar localidade pelo id
 async function consultarLocalidade(id) {
 	
-  const data = await Api.get('localidade/id',{id});
+  const data = await Api.get('localidade/id',{id}, 'babilonia');
 
   if (!data?.properties || !data?.geometry?.coordinates || data.geometry.coordinates.length < 2) {
-    throw new Error('Resposta inválida da API.');
+    throw new Error('Resposta inválida da API Babilônia (localidade/id).');
   }
 
   return {
@@ -509,43 +518,24 @@ async function consultarLocalidade(id) {
   };
 }
 
-// Chamada da api remota distancia entre localidades por ID
+// API Babilonia consultar distancia entre localidades pelo id
 async function consultarDistancia(origemId, destinoId) {
-  return Api.get('localidade/distancia', {origem: origemId, destino: destinoId});
+  return Api.get('localidade/distancia', {origem: origemId, destino: destinoId}, 'babilonia');
 }
 
-// Chamada da api remota localidades de municipio por IBGE_ID
+// API Babilonia consultar localidades do municipio pelo ID IBGE
 async function listarLocalidadesMunicipio(ibgeId) {
-  return Api.get('localidade/municipio', {ibgeId});
+  return Api.get('localidade/municipio', {ibgeId}, 'babilonia');
 }
 
-/* ------------------------- */
-/* Chamadas da API Patagonia */
-/* ------------------------- */
-
-// Chamada da API Local: distancia entre dois pontos
+// API Patagonia consultar distancia entre pontos
 async function consultarDistanciaEntrePontos(lat1, lon1, lat2, lon2) {
-    
-  const response = await fetch(`https://patagonia.local:8443/distancias/vincenty?lat1=${lat1}&lon1=${lon1}&alt1=1&lat2=${lat2}&lon2=${lon2}&alt2=1`, {
-    method: "GET"
-  });
-	
-  if (!response.ok) {
-    throw new Error(`Erro HTTP ${response.status}`);
-  }
-    
-  return response.json();
+  const alt1 = 1;
+  const alt2 = 1;
+  return Api.get('distancias/vincenty', {lat1, lon1, alt1, lat2, lon2, alt2});
 }
 
-// Chamada da API Local: ponto remoto (origem, azm, dist)
-async function consultarPontoRemoto(lat1, lon1, azm, dist) {
-  const response = await fetch(`https://patagonia.local:8443/navegacao?lat1=${lat1}&lon1=${lon1}&azm=${azm}&dist=${dist}`, {
-    method: "GET"
-  });
-	
-  if (!response.ok) {
-    throw new Error(`Erro HTTP ${response.status}`);
-  }
-    
-  return response.json();
+// API Patagonia consultar navegação de ponto com azimute e distância
+async function consultarNavegacao(lat1, lon1, azm, dist) {
+	return Api.get('navegacao', {lat1, lon1, azm, dist});
 }
