@@ -35,6 +35,5 @@ public class GeomagnetismoTest {
     System.out.println(geomagnetismo.toString());
     assertEquals(EXPECTED, Math.round(geomagnetismo.getDeclination() * 10.0) / 10.0);
   }
-
   
 }
