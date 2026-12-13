@@ -10,6 +10,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 /**
  * Spring Boot {@link ApplicationRunner} implementation.
  * 
+ * <p> Parâmetros JVM necessários para rodar aplicação:
+ * <ul>
+ * <li>-Djavax.net.ssl.trustStore=C:/Users/USUARIO/.keys/truststore.jks
+ * <li>-Djavax.net.ssl.trustStorePassword=wl1234
+ * </ul>
+ * 
  * @since 1.0.0
  * @version 1.0.0
  * @author Wagner Lopes

@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import br.com.wagnersoft.patagonia.config.AppProperties;
 import br.com.wagnersoft.patagonia.model.Municipio;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -36,17 +37,21 @@ public class MunicipioService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(MunicipioService.class);
 
+  private final AppProperties appProperties;
+
   private final List<Municipio> municipios;
 
   private final Map<Long, Municipio> municipiosPorId;
 
-  public MunicipioService() {
+  public MunicipioService(AppProperties appProperties) {
+
+    this.appProperties = appProperties;
 
     ObjectMapper mapper = new ObjectMapper();
 
     try {
 
-      ClassPathResource resource = new ClassPathResource("municipios.json");
+      ClassPathResource resource = new ClassPathResource(this.appProperties.getMunicipiosFile());
 
       this.municipios = Collections.unmodifiableList(mapper.readValue(resource.getFile(), new TypeReference<List<Municipio>>() { }));
       this.municipiosPorId = municipios.stream().collect(Collectors.toMap(Municipio::getId, Function.identity()));
