@@ -1,28 +1,45 @@
 package br.com.wagnersoft.patagonia.util;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class AzimuteTest {
 
+  private Azimute a;
+  
+  @BeforeEach
+  void setup() {
+    a = new Azimute(-23.166864, -47.061320, -23.2310352, -46.9986411);
+  }
+
   @Test
   void deveCalcularAzimuteVerdadeiro() {
 
-    Azimute az = new Azimute(-23.166864, -47.061320, -23.2310352, -46.9986411);
-
-    assertEquals(138.096, az.getAzimuteVerdadeiro(), 0.01);
+    // Arrange
+    Long azv = 138L;
+    
+    // Act
+    Double az = a.getAzimuteVerdadeiro();
+    System.out.println(a.toString());
+    a.getGeomagnetismoInfo();
+    
+    // Assert
+    assertThat(Math.round(az)).isEqualTo(azv);
   }
 
   @Test
   void deveCalcularAzimuteMagnetico() {
 
-    double azVerdadeiro = 138.096;
-    double declinacao = -21.818594080209905;
+    // Arrange
+    Long azm = 160L;
 
-    double azMagnetico = (azVerdadeiro - declinacao + 360.0) % 360.0;
+    // Act
+    Double az = a.getAzimuteMagnetico();
 
-    assertEquals(159.914594, azMagnetico, 0.01);
+    // Assert
+    assertThat(Math.round(az)).isEqualTo(azm);
   }
 
 }

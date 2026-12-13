@@ -1,5 +1,7 @@
 package br.com.wagnersoft.patagonia.util;
 
+import java.util.Locale;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,7 +46,7 @@ public class CoordenadaGeografica {
 
 	@Override
 	public String toString() {
-		return String.format("Lat: %.6f, Lon: %.6f, Alt: %.2f m", latitude, longitude, altitude);
+		return String.format(Locale.forLanguageTag("pt-BR"), "Lat: %.6f, Lon: %.6f, Alt: %.2f m", latitude, longitude, altitude);
 	}
 
 	/**
