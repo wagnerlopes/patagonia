@@ -23,6 +23,8 @@ public class AppProperties {
   
   private String map;
   
+  private String municipiosFile;
+
   private String versao;
   
   @Data

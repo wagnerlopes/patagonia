@@ -1,40 +1,61 @@
 package br.com.wagnersoft.patagonia.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import br.com.wagnersoft.patagonia.config.AppProperties;
 import br.com.wagnersoft.patagonia.model.Municipio;
 
 public class MunicipioServiceTest {
 
+  private AppProperties props;
+  
   private MunicipioService svc;
+  
+  private static final String JUNDIAI = "Jundiaí";
 
-  private Municipio m1;
+  private static final Long IBGE_ID = 3525904L;
 
   @BeforeEach
   void setup() {
-    svc = new MunicipioService();
-    m1 = new Municipio();
-    m1.setId(1L);
-    m1.setNome("XYZ");
+    props = new AppProperties();
+    props.setMunicipiosFile("municipios.json");
+    svc = new MunicipioService(props);
   }
 
   @Test
+  void arquivoMunicipiosIncorreto() {
+    AppProperties props = new AppProperties();
+    props.setMunicipiosFile("WMM.COF"); // arquivo com formato inválido
+    assertThrows(Throwable.class, () -> new MunicipioService(props));
+  }
+  
+  @Test
   void devePesquisarPorId() {
-    Municipio mun = svc.findById(3525904L);
-    assertEquals(mun.getId(), 3525904L);
+    Municipio mun = svc.findById(IBGE_ID);
+    assertThat(mun.getId()).isEqualTo(IBGE_ID);
   }
 
   @Test
   void devePesquisarPorNome() {
-    Optional<Municipio> mun = svc.findByNome("Jundiaí");
-    assertTrue(mun.isPresent());
-    assertEquals("Jundiaí", mun.get().getNome());
+    Optional<Municipio> mun = svc.findByNome(JUNDIAI);
+    assertThat(mun.isPresent()).isTrue();
+    assertThat(mun.get().getNome()).isEqualTo(JUNDIAI);
   }
 
+  @Test
+  void listarTodosMunicipios() {
+    List<Municipio> listAll = svc.listAll();
+    Map<Long, String> mapAll = svc.mapAll();
+    assertThat(listAll).isNotEmpty();
+    assertThat(mapAll).isNotEmpty();
+  }
+  
 }

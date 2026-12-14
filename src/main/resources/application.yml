@@ -61,8 +61,9 @@ spring:
 #    default-property-inclusion: NON_NULL
 
 app:
-    versao: 0.5.0-alpha
-    map: osm
-    babilonia:
-      url: https://babilonia.local/api/v1/localidade
-      x-api_key: 3f6988fd-feff-477a-9772-c2ceefda3b39
+  babilonia:
+    url: https://babilonia.local/api/v1/localidade
+    x-api-key: 3f6988fd-feff-477a-9772-c2ceefda3b39
+  map: osm
+  municipios-file: municipios.json
+  versao: 0.5.0-alpha
