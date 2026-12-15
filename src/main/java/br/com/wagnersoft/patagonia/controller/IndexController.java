@@ -11,8 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import br.com.wagnersoft.patagonia.service.IbgeService;
 import br.com.wagnersoft.patagonia.service.MunicipioService;
-import br.com.wagnersoft.patagonia.service.PopulacaoService;
 import jakarta.servlet.http.HttpSession;
 
 /** 
@@ -34,7 +34,7 @@ public class IndexController {
   private MunicipioService munSvc;
 
   @Autowired
-  private PopulacaoService popSvc;
+  private IbgeService ibgeSvc;
 
   @ModelAttribute("allMunicipios")
   public Map<Long, String> allMunicipios() {
@@ -63,7 +63,8 @@ public class IndexController {
 
   private void getMunicipioInfo(Long id, Model model) {
     model.addAttribute("municipio", munSvc.findById(id));
-    model.addAttribute("populacao", popSvc.obterPopulacao(id));
+    model.addAttribute("populacao", ibgeSvc.obterPopulacao(id));
+    model.addAttribute("pib", ibgeSvc.obterPib(id) * 1000);
   }
 
 }

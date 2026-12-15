@@ -20,7 +20,9 @@ import lombok.Data;
 public class AppProperties {
 
   private Babilonia babilonia;
-  
+
+  private IbgeSidra ibgeSidra;
+
   private String map;
   
   private String municipiosFile;
@@ -36,4 +38,11 @@ public class AppProperties {
 
   }  
 
+  @Data
+  public static class IbgeSidra {
+    
+    private String url;
+    
+  }  
+  
 }
