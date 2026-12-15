@@ -18,7 +18,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * BabiloniaClient.
+ * Realiza as consultas na API Babilonia.
  * 
  * @since 1.0.0
  * @version 1.0.0

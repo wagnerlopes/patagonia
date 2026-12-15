@@ -6,6 +6,13 @@ import java.time.Duration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configuração default do HttpClient.
+ * 
+ * @since 1.0.0
+ * @version 1.0.0
+ * @author Wagner Lopes
+ */
 @Configuration
 public class HttpClientConfig {
 

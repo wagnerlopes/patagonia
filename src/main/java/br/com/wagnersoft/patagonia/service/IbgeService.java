@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import br.com.wagnersoft.patagonia.integration.IbgeSidraClient;
 
 /**
- * IbgeService.
+ * Serviço responsável por consultar o cliente da API SIDRA do IBGE.
  *
  * @since 1.0.0
  * @version 1.0.0
