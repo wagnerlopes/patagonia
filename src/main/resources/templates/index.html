@@ -57,6 +57,19 @@
             <div class="text-muted">
                 habitantes
             </div>
+            
+            <hr>
+
+            <div class="mt-3">
+              <div class="small text-muted">
+                PIB Municipal
+              </div>
+
+              <div class="h4 fw-semibold text-success" th:text="${pib != null ? #numbers.formatCurrency(pib) : 'R$ 0,00'}">
+                R$ 0,00
+              </div>
+            </div>
+
         </div>
 
         <!-- Informações complementares -->

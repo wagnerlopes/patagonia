@@ -64,6 +64,8 @@ app:
   babilonia:
     url: https://babilonia.local/api
     x-api-key: 3f6988fd-feff-477a-9772-c2ceefda3b39
+  ibge-sidra:
+    url: https://api.sidra.ibge.gov.br
   map: osm
   municipios-file: municipios.json
   versao: 0.6.0-alpha
