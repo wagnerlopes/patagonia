@@ -36,7 +36,7 @@ public class LocalidadeService {
   @PostConstruct
   public void initCache() {
     this.cache = client.obterLocalidades();
-    LOGGER.info("Cache de localidades: {}",  cache == null ? "N/D" : cache.size());
+    LOGGER.info("Cache de localidades: {}",  cache.isEmpty() ? "N/D" : cache.size());
   }
 
 }
