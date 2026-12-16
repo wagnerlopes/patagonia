@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import br.com.wagnersoft.patagonia.integration.IbgeSidraClient;
 
 /**
- * IbgeService.
+ * Serviço responsável por consultar o cliente da API SIDRA do IBGE.
  *
  * @since 1.0.0
  * @version 1.0.0
@@ -40,7 +40,7 @@ public class IbgeService {
     Long populacao = client.obterPopulacao(munId);
     popCache.put(munId, populacao);
 
-    LOGGER.info("População carregada (COD {}): {}", munId, populacao);
+    LOGGER.info("População (COD {}): {}", munId, populacao);
     return populacao;
   }
 
@@ -53,7 +53,7 @@ public class IbgeService {
     Double pib = client.obterPib(munId);
     pibCache.put(munId, pib);
 
-    LOGGER.info("População carregada (COD {}): {}", munId, pib);
+    LOGGER.info("PIB (COD {}): {}", munId, pib);
     return pib;
   }
 

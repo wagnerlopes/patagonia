@@ -1,6 +1,6 @@
 package br.com.wagnersoft.patagonia.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
@@ -23,6 +23,20 @@ class LocalidadeServiceTest {
   private LocalidadeService service;
 
   @Test
+  void cacheIsNull() {
+    // Arrange
+    Map<Integer, String> localidades = Map.of();
+
+    when(client.obterLocalidades()).thenReturn(localidades);
+
+    // Act
+    service.initCache();
+
+    // Assert
+    assertThat(service.mapAll().size()).isEqualTo(0);
+  }
+  
+  @Test
   void deveCarregarCache() {
 
     // Arrange
@@ -34,9 +48,9 @@ class LocalidadeServiceTest {
     service.initCache();
 
     // Assert
-    assertEquals(2, service.mapAll().size());
-    assertEquals("São Paulo", service.mapAll().get(35));
-    assertEquals("Campinas", service.mapAll().get(19));
+    assertThat(service.mapAll().size()).isEqualTo(2);
+    assertThat(service.mapAll().get(35)).isEqualTo("São Paulo");
+    assertThat(service.mapAll().get(19)).isEqualTo("Campinas");
   }
 
 }

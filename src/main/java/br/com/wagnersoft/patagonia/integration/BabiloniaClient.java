@@ -6,6 +6,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -17,7 +18,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * BabiloniaClient.
+ * Realiza as consultas na API Babilonia.
  * 
  * @since 1.0.0
  * @version 1.0.0
@@ -38,12 +39,16 @@ public class BabiloniaClient {
   }
 
   public Map<Integer, String> obterLocalidades() {
-    HttpResponse<String> response = this.makeRequest("/v1/localidade");
-    ObjectMapper objectMapper = new ObjectMapper();
-    return objectMapper.readValue(response.body(), new TypeReference<Map<Integer, String>>() { });
+    try {
+      HttpResponse<String> response = this.makeRequest("/v1/localidade");
+      ObjectMapper objectMapper = new ObjectMapper();
+      return objectMapper.readValue(response.body(), new TypeReference<Map<Integer, String>>() { });
+    } catch (Exception e) {
+      return Collections.emptyMap();
+    }
   }
 
-  private HttpResponse<String> makeRequest(String x) {
+  private HttpResponse<String> makeRequest(String x) throws InterruptedException, IOException {
 
     HttpRequest request = HttpRequest.newBuilder()
         .uri(URI.create(properties.getBabilonia().getUrl() + x))
@@ -59,16 +64,17 @@ public class BabiloniaClient {
       response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
       if (response.statusCode() != 200) {
-        throw new RuntimeException("Erro da API Babilonia. HTTP " + response.statusCode());
+        LOGGER.error("Erro da API Babilonia. HTTP " + response.statusCode());
       }
 
       return response;
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      throw new RuntimeException("Thread interrompida ao acessar Babilonia", e);
+      LOGGER.error("Thread interrompida ao acessar Babilonia", e);
+      throw e;
     } catch (IOException e) {
-      LOGGER.error("{}", e);
-      throw new RuntimeException("Erro ao acessar Babilonia", e);
+      LOGGER.error("Erro ao acessar Babilonia", e);
+      throw e;
     }
   }
 

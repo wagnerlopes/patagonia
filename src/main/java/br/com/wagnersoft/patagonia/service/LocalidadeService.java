@@ -10,7 +10,7 @@ import br.com.wagnersoft.patagonia.integration.BabiloniaClient;
 import jakarta.annotation.PostConstruct;
 
 /**
- * Serviço responsável por gerenciar as informações de localidade recebidas da API Babilônia..
+ * Serviço responsável por consultar o cliente da API Babilonia.
  * 
  * @since 1.0.0
  * @version 1.0.0
@@ -36,7 +36,7 @@ public class LocalidadeService {
   @PostConstruct
   public void initCache() {
     this.cache = client.obterLocalidades();
-    LOGGER.info("Cache de localidades: {}",  cache == null ? "N/D" : cache.size());
+    LOGGER.info("Cache de localidades: {}",  cache.isEmpty() ? "N/D" : cache.size());
   }
 
 }

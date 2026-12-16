@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * IbgeSidraClient.
+ * Reaqliza as consultas na API SIDRA do IBGE.
  * 
  * @since 1.0.0
  * @version 1.0.0
@@ -43,11 +43,12 @@ public class IbgeSidraClient {
     ObjectMapper objectMapper = new ObjectMapper();
     JsonNode root = objectMapper.readTree(response.body());
 
+    // O array de resposta tem sempre dois elemtentos (cabeçalho e os itens)
     if (root.size() < 2) {
       throw new RuntimeException("Nenhum dado encontrado: COD " + munId);
     }
 
-    // PIB retornado
+    // PIB retornado está no atributo "V" de valor em milhões de Reais
     Double pib = root.get(1).get("V").asDouble();
     
     LOGGER.info("PIB carregado (COD {}): {}", munId, pib);
@@ -61,11 +62,12 @@ public class IbgeSidraClient {
     ObjectMapper objectMapper = new ObjectMapper();
     JsonNode root = objectMapper.readTree(response.body());
 
+    // O array de resposta tem sempre dois elemtentos (cabeçalho e os itens)
     if (root.size() < 2) {
       throw new RuntimeException("Nenhum dado encontrado: COD " + munId);
     }
 
-    // População retornado
+    // População retornada está no atributo "V" de valor
     Long pop = root.get(1).get("V").asLong();
     
     LOGGER.info("Pop carregada (COD {}): {}", munId, pop);
