@@ -3,6 +3,7 @@ package br.com.wagnersoft.patagonia.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +35,7 @@ class IbgeServiceTest {
     // Assert
     assertThat(pib1).isEqualTo(1.0);
     assertThat(pib1).isEqualTo(pib2);
+    verify(client).obterPib(1L);
   }
 
   @Test
@@ -49,6 +51,7 @@ class IbgeServiceTest {
     // Assert
     assertThat(pop1).isEqualTo(1L);
     assertThat(pop1).isEqualTo(pop2);
+    verify(client).obterPopulacao(1L);
   }
   
 }

@@ -31,7 +31,8 @@ public class BabiloniaClient {
 
   private final AppProperties properties;
 
-  private final HttpClient httpClient; // Bean criado pelo HttpClientConfig da package config
+  /** Bean criado em HttpClientConfig.*/
+  private final HttpClient httpClient;
 
   public BabiloniaClient(HttpClient httpClient, AppProperties properties) {
     this.httpClient = httpClient;
@@ -48,10 +49,10 @@ public class BabiloniaClient {
     }
   }
 
-  private HttpResponse<String> makeRequest(String x) throws InterruptedException, IOException {
+  private HttpResponse<String> makeRequest(String apiUrl) throws InterruptedException, IOException {
 
     HttpRequest request = HttpRequest.newBuilder()
-        .uri(URI.create(properties.getBabilonia().getUrl() + x))
+        .uri(URI.create(properties.getBabilonia().getUrl() + apiUrl))
         .header("Accept", "application/json")
         .header("x-api-key", properties.getBabilonia().getXApiKey())
         .timeout(Duration.ofSeconds(10))
