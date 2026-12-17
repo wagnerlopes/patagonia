@@ -36,12 +36,16 @@ public class AppProperties {
     
     private String xApiKey;
 
+    private Long timeout;
+    
   }  
 
   @Data
   public static class IbgeSidra {
     
     private String url;
+
+    private Long timeout;
     
   }  
   

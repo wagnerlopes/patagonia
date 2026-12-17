@@ -50,7 +50,7 @@ public class MunicipioService {
     ObjectMapper mapper = new ObjectMapper();
 
     try {
-
+      // Arquivo de municipios gerado pelo IBGE
       ClassPathResource resource = new ClassPathResource(this.appProperties.getMunicipiosFile());
 
       this.municipios = Collections.unmodifiableList(mapper.readValue(resource.getFile(), new TypeReference<List<Municipio>>() { }));
@@ -59,7 +59,7 @@ public class MunicipioService {
       // Verifica municípios incompletos
       municipios.stream().filter(m -> m.getMicrorregiao() == null).forEach(System.out::println);
 
-      LOGGER.info("Total de municípios: {}", municipios.size());
+      LOGGER.debug("Total de municípios: {}", municipios.size());
 
       LOGGER.info("Cache de municipios: {}", municipiosPorId.size());
 
