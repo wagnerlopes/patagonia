@@ -14,7 +14,7 @@ import br.com.wagnersoft.patagonia.controller.DistanciaController.DistanciaDTO;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 import tools.jackson.databind.ObjectMapper;
 
-public class DistanciaControllerTest {
+class DistanciaControllerTest {
 
   private MockMvc mockMvc;
 

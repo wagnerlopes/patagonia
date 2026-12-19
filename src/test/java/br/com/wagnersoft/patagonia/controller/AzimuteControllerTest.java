@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import br.com.wagnersoft.patagonia.util.Azimute;
 
-public class AzimuteControllerTest {
+class AzimuteControllerTest {
 
   private MockMvc mockMvc;
 
