@@ -70,4 +70,4 @@ app:
     timeout: 10
   map: osm
   municipios-file: municipios.json
-  versao: 0.6.0-alpha
+  versao: 0.7.0-beta
