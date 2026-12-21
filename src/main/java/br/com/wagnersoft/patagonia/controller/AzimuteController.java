@@ -2,6 +2,7 @@ package br.com.wagnersoft.patagonia.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.wagnersoft.patagonia.util.Azimute;
+import br.com.wagnersoft.patagonia.service.GeodesiaService;
 
 /** 
  * AzimuteController.
@@ -24,24 +25,19 @@ public class AzimuteController {
 
   protected static final Logger LOGGER = LoggerFactory.getLogger(AzimuteController.class);
 
+  @Autowired
+  private GeodesiaService geoSvc;
+
   @GetMapping("/verdadeiro")
   public ResponseEntity<Double> azimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
-
-    Double result = new Azimute(lat1, lon1, lat2, lon2).getAzimuteVerdadeiro();
-
-    LOGGER.debug("{}", result);
-
-    return ResponseEntity.ok(result);
+    Double azv = this.geoSvc.calcularAzv(lat1, lon1, lat2, lon2);
+    return ResponseEntity.ok(azv);
   }
 
   @GetMapping("/magnetico")
   public ResponseEntity<Double> azimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
-
-    Double result = new Azimute(lat1, lon1, lat2, lon2).getAzimuteMagnetico();
-
-    LOGGER.debug("{}", result);
-
-    return ResponseEntity.ok(result);
+    Double azm = this.geoSvc.calcularAzm(lat1, lon1, lat2, lon2);
+    return ResponseEntity.ok(azm);
   }
 
 }
