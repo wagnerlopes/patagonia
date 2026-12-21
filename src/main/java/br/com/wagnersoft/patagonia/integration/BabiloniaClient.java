@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import br.com.wagnersoft.patagonia.config.AppProperties;
+import br.com.wagnersoft.patagonia.exceptions.BabiloniaException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -43,13 +44,14 @@ public class BabiloniaClient {
     try {
       HttpResponse<String> response = this.makeRequest("/v1/localidade");
       ObjectMapper objectMapper = new ObjectMapper();
+      LOGGER.debug("{}", response);
       return objectMapper.readValue(response.body(), new TypeReference<Map<Integer, String>>() { });
     } catch (Exception e) {
       return Collections.emptyMap();
     }
   }
 
-  private HttpResponse<String> makeRequest(String apiUrl) throws InterruptedException, IOException {
+  private HttpResponse<String> makeRequest(String apiUrl) {
 
     HttpRequest request = HttpRequest.newBuilder()
         .uri(URI.create(properties.getBabilonia().getUrl() + apiUrl))
@@ -65,17 +67,15 @@ public class BabiloniaClient {
       response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
       if (response.statusCode() != 200) {
-        LOGGER.error("Erro da API Babilonia. HTTP " + response.statusCode());
+        throw new BabiloniaException("HTTP " + response.statusCode());
       }
 
       return response;
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      LOGGER.error("Thread interrompida ao acessar Babilonia", e);
-      throw e;
+      throw new BabiloniaException("Thread interrompida ao acessar Babilonia", e);
     } catch (IOException e) {
-      LOGGER.error("Erro ao acessar Babilonia", e);
-      throw e;
+      throw new BabiloniaException("Erro acessando a API", e);
     }
   }
 

@@ -122,16 +122,14 @@ public class IbgeSidraClient {
       response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
       if (response.statusCode() > 200) {
-        throw new IbgeSidraException( String.format("Erro da API IBGE SIDRA. HTTP %d. URL=%s", response.statusCode(), request.uri()));
+        throw new IbgeSidraException(String.format("Erro da API IBGE SIDRA. HTTP %d. URL=%s", response.statusCode(), request.uri()));
       }
 
       return response;
     } catch (InterruptedException e) {
-      LOGGER.error("Thread interrompida ao acessar IBGE SIDRA", e);
       Thread.currentThread().interrupt();
       throw new IbgeSidraException("Thread interrompida ao acessar IBGE SIDRA", e);
     } catch (IOException e) {
-      LOGGER.error("Erro ao acessar IBGE SIDRA", e);
       throw new IbgeSidraException("Erro ao acessar IBGE SIDRA", e);
     }
   }
