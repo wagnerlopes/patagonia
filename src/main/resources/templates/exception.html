@@ -1,0 +1,114 @@
+<!doctype html>
+
+<html lang="pt-BR"
+      data-bs-theme="light"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:replace="~{fragments/layout-default :: headContent}" />
+</head>
+
+<body id="exception">
+
+    <!-- Header -->
+    <header th:replace="~{fragments/layout-default :: header(~{fragments/header-index :: headerContent})}">
+    </header>
+
+    <section>
+
+        <div class="card shadow-sm border-0 mb-3">
+
+            <div class="card-body text-center py-5 px-4">
+
+                <!-- Ícone -->
+                <div class="mb-4">
+
+                    <i class="bi bi-exclamation-triangle
+                              text-warning display-1">
+                    </i>
+
+                </div>
+
+                <!-- Título -->
+                <h3 class="fw-semibold mb-3"
+                    th:text="${etitle != null ? etitle : 'Ocorreu um problema'}">
+                    Ocorreu um problema
+                </h3>
+
+                <!-- Descrição -->
+                <p class="text-muted mb-4">
+                    Não foi possível concluir a operação solicitada.
+                </p>
+
+                <!-- Mensagem da exceção -->
+                <div class="alert alert-light border
+                            text-start mx-auto"
+                     style="max-width: 650px;"
+                     role="alert">
+
+                    <div class="d-flex align-items-start">
+
+                        <i class="bi bi-info-circle
+                                  text-primary fs-5 me-3">
+                        </i>
+
+                        <div>
+
+                            <div class="fw-semibold mb-2">
+                                Detalhes da ocorrência
+                            </div>
+
+                            <div class="text-muted"
+                                 th:text="${emsg != null ? emsg : 'Não foi possível identificar a causa do problema.'}">
+                                Mensagem da exceção
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Identificação -->
+                <div class="text-muted small mt-3"
+                     th:if="${etype != null}">
+
+                    <i class="bi bi-tag me-1"></i>
+
+                    <span th:text="${etype}">
+                        Tipo da ocorrência
+                    </span>
+
+                </div>
+
+                <!-- Ações -->
+                <div class="mt-5 d-flex gap-2 justify-content-center flex-wrap">
+
+                  <a th:href="@{${eback}}" class="btn btn-primary px-4">
+
+                    <i th:class="${ebackIcon + ' me-2'}"></i>
+
+                    <span th:text="${ebackLabel}"> Voltar</span>
+
+                  </a>
+
+                  <a th:if="${eback != '/'}" th:href="@{/}" class="btn btn-outline-secondary px-4">
+
+                    <i class="bi bi-house me-2"></i> Página inicial
+
+                  </a>
+
+                </div>
+            
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <th:block th:replace="~{fragments/layout-default :: footerContent}" />
+
+</body>
+
+</html>
