@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 /**
@@ -17,6 +18,7 @@ import lombok.Getter;
  * @author Wagner Lopes
  */
 @Getter
+@EqualsAndHashCode
 public final class CoordenadaGeografica {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(CoordenadaGeografica.class);

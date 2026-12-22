@@ -37,8 +37,8 @@ class DistanciaControllerTest {
 
   @BeforeEach
   void setup() {
-    origem = new CoordenadaGeografica(-23.166864, -47.061320, 1.0);
-    destino = new CoordenadaGeografica(-23.2310352, -46.9986411, 1.0);
+    origem = new CoordenadaGeografica(-23.5, -47.5, 1.0);
+    destino = new CoordenadaGeografica(-23.4, -46.5, 1.0);
 
     mockMvc = MockMvcBuilders
         .standaloneSetup(controller)
