@@ -1,27 +1,40 @@
 package br.com.wagnersoft.patagonia.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import br.com.wagnersoft.patagonia.controller.DistanciaController.DistanciaDTO;
+import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 import tools.jackson.databind.ObjectMapper;
 
+@ExtendWith(MockitoExtension.class)
 class DistanciaControllerTest {
+
+  @Mock
+  private GeodesiaService geoSvc;
+  
+  @InjectMocks
+  private DistanciaController controller;
 
   private MockMvc mockMvc;
 
   @BeforeEach
   void setup() {
     mockMvc = MockMvcBuilders
-        .standaloneSetup(new DistanciaController())
+        .standaloneSetup(controller)
         .build();
   }
 
@@ -38,6 +51,8 @@ class DistanciaControllerTest {
 
     Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).haversineDistance(new CoordenadaGeografica(lat2, lon2, alt2));
 
+    when(geoSvc.calcularDistância1(lat1, lon1, alt1, lat2, lon2, alt2)).thenReturn(distancia);
+    
     // Act
     MockHttpServletResponse response = mockMvc.perform(
         get("/distancias/haversine")
@@ -72,6 +87,8 @@ class DistanciaControllerTest {
 
     Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).vincentyDistance(new CoordenadaGeografica(lat2, lon2, alt2));
 
+    when(geoSvc.calcularDistância2(lat1, lon1, alt1, lat2, lon2, alt2)).thenReturn(distancia);
+    
     // Act
     MockHttpServletResponse response = mockMvc.perform(
         get("/distancias/vincenty")
