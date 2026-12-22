@@ -93,7 +93,6 @@ public class GeodesiaService {
    * Consulta as informações de geomagnetismo da coordenada de origem.
    *
    * @param origem coordenada de origem
-   * @param destino coordenada de destino
    * @return azimute em graus decimais
    */
   public String geoMagnetismo(CoordenadaGeografica origem) {

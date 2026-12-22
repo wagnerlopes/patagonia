@@ -2,15 +2,15 @@ package br.com.wagnersoft.patagonia.exceptions;
 
 public class GeodesiaException extends RuntimeException {
 
-    /** serialVersionUID. */
+  /** serialVersionUID. */
   private static final long serialVersionUID = 1L;
 
-    public GeodesiaException(String message) {
-        super(message);
-    }
+  public GeodesiaException(String message) {
+    super(message);
+  }
 
-    public GeodesiaException(String message, Throwable cause) {
-        super(message, cause);
-    }
+  public GeodesiaException(String message, Throwable cause) {
+    super(message, cause);
+  }
 
 }

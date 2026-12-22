@@ -49,7 +49,7 @@ public class DistanciaController {
 
   private DistanciaDTO calcInfo(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
     Double distancia = haversine ? this.geoSvc.calcularDistanciaHaversine(origem, destino) :
-      this.geoSvc.calcularDistanciaVincenty(origem, destino);
+        this.geoSvc.calcularDistanciaVincenty(origem, destino);
     Double azv = this.geoSvc.calcularAzv(origem, destino);
     Double azm = this.geoSvc.calcularAzm(origem, destino);
     String gmInfo = this.geoSvc.geoMagnetismo(origem);
