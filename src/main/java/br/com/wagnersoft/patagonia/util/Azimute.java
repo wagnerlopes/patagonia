@@ -1,5 +1,7 @@
 package br.com.wagnersoft.patagonia.util;
 
+import static java.util.Objects.requireNonNull;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,23 +23,17 @@ public class Azimute {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(Azimute.class);
 
-  private double lat1;
-
-  private double lon1;
-
-  private double lat2;
-
-  private double lon2;
-
+  private final CoordenadaGeografica origem;
+  
+  private final CoordenadaGeografica destino;
+  
   private Geomagnetismo gm;
 
-  public Azimute(double lat1, double lon1, double lat2, double lon2) {
-    this.lat1 = lat1;
-    this.lon1 = lon1;
-    this.lat2 = lat2;
-    this.lon2 = lon2;
-    this.gm = new Geomagnetismo(lat1, lon1);
-    LOGGER.debug("{}", gm);
+  public Azimute(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    this.origem = requireNonNull(origem, "Origem obrigatória");
+    this.destino = requireNonNull(destino, "Destino obrigatório");
+    this.gm = new Geomagnetismo(origem.getLatitude(), origem.getLongitude());
+    LOGGER.debug("Origem: {} - Destino: {}", origem, destino);
   }
 
   public static double normalizarAzimute(double graus) {
@@ -46,9 +42,9 @@ public class Azimute {
 
   public double getAzimuteVerdadeiro() {
 
-    double phi1 = Math.toRadians(lat1);
-    double phi2 = Math.toRadians(lat2);
-    double deltaLon = Math.toRadians(lon2 - lon1);
+    double phi1 = Math.toRadians(origem.getLatitude());
+    double phi2 = Math.toRadians(destino.getLatitude());
+    double deltaLon = Math.toRadians(destino.getLongitude() - origem.getLongitude());
 
     double x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLon);
     double y = Math.sin(deltaLon) * Math.cos(phi2);
@@ -60,7 +56,7 @@ public class Azimute {
   }
 
   public String toString() {
-    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", lat1, lon1, lat2, lon2, gm.getDeclination(), this.getAzimuteVerdadeiro(), this.getAzimuteMagnetico());
+    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), gm.getDeclination(), this.getAzimuteVerdadeiro(), this.getAzimuteMagnetico());
   }
 
   public double getAzimuteMagnetico() {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.wagnersoft.patagonia.service.GeodesiaService;
+import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 /** 
  * DistanciaController.
@@ -23,35 +24,40 @@ import br.com.wagnersoft.patagonia.service.GeodesiaService;
 @RequestMapping(value = "/distancias", produces = MediaType.APPLICATION_JSON_VALUE)
 public class DistanciaController {
 
-	protected static final Logger LOGGER = LoggerFactory.getLogger(DistanciaController.class);
+  protected static final Logger LOGGER = LoggerFactory.getLogger(DistanciaController.class);
 
   public record DistanciaDTO(Double distancia, Double azv, Double azm, String gm) { };
 
   @Autowired
   private GeodesiaService geoSvc;
-  
+
   @GetMapping("/haversine")
   public ResponseEntity<DistanciaDTO> distanciaHaversine(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
-    DistanciaDTO result = this.calcInfo(lat1, lon1, alt1, lat2, lon2, alt2, true);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, alt1);
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, alt2);
+    DistanciaDTO result = this.calcInfo(origem, destino, true);
     return ResponseEntity.ok(result);
   }
-  
-	@GetMapping("/vincenty")
-	public ResponseEntity<DistanciaDTO> distanciaVincenty(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
-    DistanciaDTO result = this.calcInfo(lat1, lon1, alt1, lat2, lon2, alt2, false);
-		return ResponseEntity.ok(result);
-	}
 
-	private DistanciaDTO calcInfo(Double lat1, Double lon1, Double alt1, Double lat2, Double lon2, Double alt2, boolean haversine) {
-    LOGGER.debug("Lat1: {} Lon1: {} Lat2: {} Lon2: {}", lat1, lon1, lat2, lon2);
-    Double distancia = haversine ? this.geoSvc.calcularDistância1(lat1, lon1, alt1, lat2, lon2, alt2) :
-                                   this.geoSvc.calcularDistância2(lat1, lon1, alt1, lat2, lon2, alt2);
-    Double azv = this.geoSvc.calcularAzv(lat1, lon1, lat2, lon2);
-    Double azm = this.geoSvc.calcularAzm(lat1, lon1, lat2, lon2);
-    String gmInfo = this.geoSvc.geomagnetismoInfo(lat1, lon1, lat2, lon2);
+  @GetMapping("/vincenty")
+  public ResponseEntity<DistanciaDTO> distanciaVincenty(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, alt1);
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, alt2);
+    DistanciaDTO result = this.calcInfo(origem, destino, false);
+    return ResponseEntity.ok(result);
+  }
+
+  private DistanciaDTO calcInfo(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
+    Double distancia = haversine ? this.geoSvc.calcularDistanciaHaversine(origem, destino) :
+      this.geoSvc.calcularDistanciaVincenty(origem, destino);
+    Double azv = this.geoSvc.calcularAzv(origem, destino);
+    Double azm = this.geoSvc.calcularAzm(origem, destino);
+    String gmInfo = this.geoSvc.geomagnetismoInfo(origem, destino);
     DistanciaDTO dto = new DistanciaDTO(distancia, azv, azm, gmInfo);
     LOGGER.debug("{}", dto);
-	  return dto;
-	}
+    LOGGER.info("Haversine = {}", this.geoSvc.calcularDistanciaHaversine(origem, destino));
+    LOGGER.info("Espacial = {}", this.geoSvc.calcularDistanciaEspacial(origem, destino));
+    return dto;
+  }
 
 }

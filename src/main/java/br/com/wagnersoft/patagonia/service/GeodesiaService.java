@@ -19,32 +19,51 @@ public class GeodesiaService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(GeodesiaService.class);
 
-  public Double calcularDistância1(Double lat1, Double lon1, Double alt1, Double lat2, Double lon2, Double alt2) {
-    Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).haversineDistance(new CoordenadaGeografica(lat2, lon2, alt2));
+  public Double calcularDistanciaHaversine(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
+        .haversineDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
     LOGGER.debug("{}", distancia);
     return distancia;
   }
 
-  public Double calcularDistância2(Double lat1, Double lon1, Double alt1, Double lat2, Double lon2, Double alt2) {
-    Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).vincentyDistance(new CoordenadaGeografica(lat2, lon2, alt2));
+  public Double calcularDistanciaVincenty(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
+        .vincentyDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
     LOGGER.debug("{}", distancia);
     return distancia;
   }
-  
-  public Double calcularAzm(Double lat1, Double lon1, Double lat2, Double lon2) {
-    Double azm = new Azimute(lat1, lon1, lat2, lon2).getAzimuteMagnetico();
+
+  /**
+   * Calcula a distância espacial entre duas
+   * coordenadas geográficas utilizando ECEF.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return distância em metros
+   */
+  public Double calcularDistanciaEspacial(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    
+    double distancia = origem.distanciaEspacial(destino);
+
+    LOGGER.debug("Distância espacial ECEF: {}", distancia);
+
+    return distancia;
+  }
+
+  public Double calcularAzm(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double azm = new Azimute(origem, destino).getAzimuteMagnetico();
     LOGGER.debug("{}", azm);
     return azm;
   }
 
-  public Double calcularAzv(Double lat1, Double lon1, Double lat2, Double lon2) {
-    Double azv = new Azimute(lat1, lon1, lat2, lon2).getAzimuteVerdadeiro();
+  public Double calcularAzv(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double azv = new Azimute(origem, destino).getAzimuteVerdadeiro();
     LOGGER.debug("{}", azv);
     return azv;
   }
 
-  public String geomagnetismoInfo(Double lat1, Double lon1, Double lat2, Double lon2) {
-    return new Azimute(lat1, lon1, lat2, lon2).getGeomagnetismoInfo();
+  public String geomagnetismoInfo(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    return new Azimute(origem, destino).getGeomagnetismoInfo();
   }
 
 }

@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.Azimute;
+import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 @ExtendWith(MockitoExtension.class)
 class AzimuteControllerTest {
@@ -28,8 +29,15 @@ class AzimuteControllerTest {
   
   private MockMvc mockMvc;
 
+  private CoordenadaGeografica origem;
+
+  private CoordenadaGeografica destino;
+  
   @BeforeEach
   void setup() {
+    origem = new CoordenadaGeografica(-23.166864, -47.061320);
+    destino = new CoordenadaGeografica(-23.2310352, -46.9986411);
+
     mockMvc = MockMvcBuilders
         .standaloneSetup(controller)
         .build();
@@ -39,22 +47,17 @@ class AzimuteControllerTest {
   void deveObterAzimuteVerdadeiro() throws Exception {
 
     // Arrange
-    double lat1 = -23.5;
-    double lon1 = -47.5;
-    double lat2 = -22.5;
-    double lon2 = -46.5;
+    Double esperado = new Azimute(origem, destino).getAzimuteVerdadeiro();
 
-    Double esperado = new Azimute(lat1, lon1, lat2, lon2).getAzimuteVerdadeiro();
-
-    when(geoSvc.calcularAzv(lat1, lon1, lat2, lon2)).thenReturn(esperado);
+    when(geoSvc.calcularAzv(origem, destino)).thenReturn(esperado);
     
     // Act
     String response = mockMvc.perform(
         get("/azimutes/verdadeiro")
-        .param("lat1", String.valueOf(lat1))
-        .param("lon1", String.valueOf(lon1))
-        .param("lat2", String.valueOf(lat2))
-        .param("lon2", String.valueOf(lon2))
+        .param("lat1", String.valueOf(origem.getLatitude()))
+        .param("lon1", String.valueOf(origem.getLongitude()))
+        .param("lat2", String.valueOf(destino.getLatitude()))
+        .param("lon2", String.valueOf(destino.getLongitude()))
         )
         .andExpect(status().isOk())
         .andReturn()
@@ -69,22 +72,17 @@ class AzimuteControllerTest {
   void deveObterAzimuteMagnetico() throws Exception {
 
     // Arrange
-    double lat1 = -23.5;
-    double lon1 = -47.5;
-    double lat2 = -22.5;
-    double lon2 = -46.5;
+    Double esperado = new Azimute(origem, destino).getAzimuteMagnetico();
 
-    Double esperado = new Azimute(lat1, lon1, lat2, lon2).getAzimuteMagnetico();
-
-    when(geoSvc.calcularAzm(lat1, lon1, lat2, lon2)).thenReturn(esperado);
+    when(geoSvc.calcularAzm(origem, destino)).thenReturn(esperado);
     
     // Act
     String response = mockMvc.perform(
         get("/azimutes/magnetico")
-        .param("lat1", String.valueOf(lat1))
-        .param("lon1", String.valueOf(lon1))
-        .param("lat2", String.valueOf(lat2))
-        .param("lon2", String.valueOf(lon2))
+        .param("lat1", String.valueOf(origem.getLatitude()))
+        .param("lon1", String.valueOf(origem.getLongitude()))
+        .param("lat2", String.valueOf(destino.getLatitude()))
+        .param("lon2", String.valueOf(destino.getLongitude()))
         )
         .andExpect(status().isOk())
         .andReturn()
