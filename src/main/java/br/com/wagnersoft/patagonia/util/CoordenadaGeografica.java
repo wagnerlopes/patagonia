@@ -21,16 +21,21 @@ public final class CoordenadaGeografica {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(CoordenadaGeografica.class);
 
-  //Raio médio terrestre para Haversine
+  /** raio médio terrestre para cálculo Haversine */
   private static final double RAIO_MEDIO_TERRA = 6_371_008.8;
 
   // Parâmetros do elipsóide WGS84
+  
+  /** achatamento  terrestre */
   private static final double ACHATAMENTO = 1.0 / 298.257223563;
 
-  private static final double RAIO_TERRA = 6_378_137.0; // semi-eixo equatorial 
+  /** semi-eixo equatorial */
+  private static final double RAIO_TERRA = 6_378_137.0;  
 
-  private static final double RAIO_POLAR = (1.0 - ACHATAMENTO) * RAIO_TERRA;  // semi-eixo polar
+  /** semi-eixo polar */
+  private static final double RAIO_POLAR = (1.0 - ACHATAMENTO) * RAIO_TERRA;
 
+  /** fator de conversão de graus para radiano */
   private static final double TO_RADIANS = Math.PI / 180.0;
 
   // Constantes para controle da  convergência
@@ -46,7 +51,7 @@ public final class CoordenadaGeografica {
   @DecimalMax(value = "180.0", message = "A longitude deve ser menor ou igual a 180.0")
   private final double longitude;
 
-  /** Altitude em metros. */
+  /** altitude em metros. */
   private final double altitude;
 
   public CoordenadaGeografica(double latitude, double longitude, double altitude) {
@@ -82,7 +87,8 @@ public final class CoordenadaGeografica {
 
   /**
    * Calcula a distância entre esta coordenada e outra usando a fórmula de Haversine.
-   * @param outra Coordenada destino
+   * 
+   * @param outra coordenada de destino
    * @return distância em metros
    */
   public double haversineDistance(CoordenadaGeografica outra) {
@@ -115,7 +121,8 @@ public final class CoordenadaGeografica {
 
   /**
    * Calcula a distância entre esta coordenada e outra usando a fórmula de Vincenty.
-   * @param outra Coordenada destino
+   * 
+   * @param outra coordenada de destino
    * @return distância em metros
    */
   public double vincentyDistance(CoordenadaGeografica outra) {
@@ -221,7 +228,7 @@ public final class CoordenadaGeografica {
 
     double distancia = origem.distancia(destino);
 
-    LOGGER.info("Distância espacial ECEF: {} m", distancia);
+    LOGGER.debug("Distância espacial ECEF: {} m", distancia);
 
     return distancia;
   }

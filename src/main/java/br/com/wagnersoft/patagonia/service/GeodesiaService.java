@@ -19,23 +19,36 @@ public class GeodesiaService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(GeodesiaService.class);
 
+  /**
+   * Calcula a distância entre duas coordenadas geográficas utilizando algoritmo de Haversine.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return distância em metros
+   */
   public Double calcularDistanciaHaversine(CoordenadaGeografica origem, CoordenadaGeografica destino) {
     Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
         .haversineDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
-    LOGGER.debug("{}", distancia);
-    return distancia;
-  }
-
-  public Double calcularDistanciaVincenty(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
-        .vincentyDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
-    LOGGER.debug("{}", distancia);
+    LOGGER.debug("Distância Haversine: {}", distancia);
     return distancia;
   }
 
   /**
-   * Calcula a distância espacial entre duas
-   * coordenadas geográficas utilizando ECEF.
+   * Calcula a distância entre duas coordenadas geográficas utilizando algoritmo de Vincenty.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return distância em metros
+   */
+  public Double calcularDistanciaVincenty(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
+        .vincentyDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
+    LOGGER.debug("Distância Vincenty: {}", distancia);
+    return distancia;
+  }
+
+  /**
+   * Calcula a distância espacial entre duas coordenadas geográficas utilizando ECEF.
    *
    * @param origem coordenada de origem
    * @param destino coordenada de destino
@@ -50,20 +63,41 @@ public class GeodesiaService {
     return distancia;
   }
 
+  /**
+   * Calcula o azimute magnético entre duas coordenadas geográficas.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return azimute em graus decimais
+   */
   public Double calcularAzm(CoordenadaGeografica origem, CoordenadaGeografica destino) {
     Double azm = new Azimute(origem, destino).getAzimuteMagnetico();
     LOGGER.debug("{}", azm);
     return azm;
   }
 
+  /**
+   * Calcula o azimute verdadeiro entre duas coordenadas geográficas.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return azimute em graus decimais
+   */
   public Double calcularAzv(CoordenadaGeografica origem, CoordenadaGeografica destino) {
     Double azv = new Azimute(origem, destino).getAzimuteVerdadeiro();
     LOGGER.debug("{}", azv);
     return azv;
   }
 
-  public String geomagnetismoInfo(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    return new Azimute(origem, destino).getGeomagnetismoInfo();
+  /**
+   * Consulta as informações de geomagnetismo da coordenada de origem.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return azimute em graus decimais
+   */
+  public String geoMagnetismo(CoordenadaGeografica origem) {
+    return new Azimute(origem, origem).getGeomagnetismo();
   }
 
 }

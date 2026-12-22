@@ -52,7 +52,7 @@ public class DistanciaController {
       this.geoSvc.calcularDistanciaVincenty(origem, destino);
     Double azv = this.geoSvc.calcularAzv(origem, destino);
     Double azm = this.geoSvc.calcularAzm(origem, destino);
-    String gmInfo = this.geoSvc.geomagnetismoInfo(origem, destino);
+    String gmInfo = this.geoSvc.geoMagnetismo(origem);
     DistanciaDTO dto = new DistanciaDTO(distancia, azv, azm, gmInfo);
     LOGGER.debug("{}", dto);
     LOGGER.info("Haversine = {}", this.geoSvc.calcularDistanciaHaversine(origem, destino));

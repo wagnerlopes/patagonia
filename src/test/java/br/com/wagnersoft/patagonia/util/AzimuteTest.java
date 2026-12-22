@@ -25,7 +25,7 @@ public class AzimuteTest {
     // Act
     Double az = a.getAzimuteVerdadeiro();
     System.out.println(a.toString());
-    a.getGeomagnetismoInfo();
+    a.getGeomagnetismo();
     
     // Assert
     assertThat(Math.round(az)).isEqualTo(azv);

@@ -36,7 +36,11 @@ public class Azimute {
     LOGGER.debug("Origem: {} - Destino: {}", origem, destino);
   }
 
-  public static double normalizarAzimute(double graus) {
+  public String toString() {
+    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), gm.getDeclination(), this.getAzimuteVerdadeiro(), this.getAzimuteMagnetico());
+  }
+  
+  private double normalizarAzimute(double graus) {
     return (graus % 360.0 + 360.0) % 360.0;
   }
 
@@ -52,20 +56,16 @@ public class Azimute {
 
     LOGGER.debug("Azimute Verdadeiro (RAW): {}", String.format("%.3f°", azV));
 
-    return Azimute.normalizarAzimute(azV);
-  }
-
-  public String toString() {
-    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), gm.getDeclination(), this.getAzimuteVerdadeiro(), this.getAzimuteMagnetico());
+    return this.normalizarAzimute(azV);
   }
 
   public double getAzimuteMagnetico() {
     double azM = this.getAzimuteVerdadeiro() - gm.getDeclination();
     LOGGER.debug("Azimute Magnético (RAW): {}", String.format("%.3f°", azM));
-    return Azimute.normalizarAzimute(azM);
+    return this.normalizarAzimute(azM);
   }
 
-  public String getGeomagnetismoInfo() {
+  public String getGeomagnetismo() {
     return gm.toString();
   }
 

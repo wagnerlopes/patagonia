@@ -12,8 +12,7 @@ package br.com.wagnersoft.patagonia.util;
 public record CoordenadaECEF(double x, double y, double z) {
 
   /**
-   * Calcula a distância espacial entre duas
-   * coordenadas ECEF.
+   * Calcula a distância espacial entre duas coordenadas ECEF.
    *
    * @param outra coordenada de destino
    * @return distância em metros
