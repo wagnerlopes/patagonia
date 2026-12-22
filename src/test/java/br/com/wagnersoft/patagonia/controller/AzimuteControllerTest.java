@@ -1,24 +1,37 @@
 package br.com.wagnersoft.patagonia.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.Azimute;
 
+@ExtendWith(MockitoExtension.class)
 class AzimuteControllerTest {
 
+  @Mock
+  private GeodesiaService geoSvc;
+  
+  @InjectMocks
+  private AzimuteController controller;
+  
   private MockMvc mockMvc;
 
   @BeforeEach
   void setup() {
     mockMvc = MockMvcBuilders
-        .standaloneSetup(new AzimuteController())
+        .standaloneSetup(controller)
         .build();
   }
 
@@ -33,6 +46,8 @@ class AzimuteControllerTest {
 
     Double esperado = new Azimute(lat1, lon1, lat2, lon2).getAzimuteVerdadeiro();
 
+    when(geoSvc.calcularAzv(lat1, lon1, lat2, lon2)).thenReturn(esperado);
+    
     // Act
     String response = mockMvc.perform(
         get("/azimutes/verdadeiro")
@@ -61,6 +76,8 @@ class AzimuteControllerTest {
 
     Double esperado = new Azimute(lat1, lon1, lat2, lon2).getAzimuteMagnetico();
 
+    when(geoSvc.calcularAzm(lat1, lon1, lat2, lon2)).thenReturn(esperado);
+    
     // Act
     String response = mockMvc.perform(
         get("/azimutes/magnetico")
