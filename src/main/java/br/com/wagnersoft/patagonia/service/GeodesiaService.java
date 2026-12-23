@@ -19,32 +19,84 @@ public class GeodesiaService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(GeodesiaService.class);
 
-  public Double calcularDistância1(Double lat1, Double lon1, Double alt1, Double lat2, Double lon2, Double alt2) {
-    Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).haversineDistance(new CoordenadaGeografica(lat2, lon2, alt2));
-    LOGGER.debug("{}", distancia);
+  /**
+   * Calcula a distância entre duas coordenadas geográficas utilizando algoritmo de Haversine.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return distância em metros
+   */
+  public Double calcularDistanciaHaversine(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
+        .haversineDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
+    LOGGER.debug("Distância Haversine: {}", distancia);
     return distancia;
   }
 
-  public Double calcularDistância2(Double lat1, Double lon1, Double alt1, Double lat2, Double lon2, Double alt2) {
-    Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).vincentyDistance(new CoordenadaGeografica(lat2, lon2, alt2));
-    LOGGER.debug("{}", distancia);
+  /**
+   * Calcula a distância entre duas coordenadas geográficas utilizando algoritmo de Vincenty.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return distância em metros
+   */
+  public Double calcularDistanciaVincenty(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
+        .vincentyDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
+    LOGGER.debug("Distância Vincenty: {}", distancia);
     return distancia;
   }
-  
-  public Double calcularAzm(Double lat1, Double lon1, Double lat2, Double lon2) {
-    Double azm = new Azimute(lat1, lon1, lat2, lon2).getAzimuteMagnetico();
+
+  /**
+   * Calcula a distância espacial entre duas coordenadas geográficas utilizando ECEF.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return distância em metros
+   */
+  public Double calcularDistanciaEspacial(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    
+    double distancia = origem.distanciaEspacial(destino);
+
+    LOGGER.debug("Distância espacial ECEF: {}", distancia);
+
+    return distancia;
+  }
+
+  /**
+   * Calcula o azimute magnético entre duas coordenadas geográficas.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return azimute em graus decimais
+   */
+  public Double calcularAzm(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double azm = new Azimute(origem, destino).getAzimuteMagnetico();
     LOGGER.debug("{}", azm);
     return azm;
   }
 
-  public Double calcularAzv(Double lat1, Double lon1, Double lat2, Double lon2) {
-    Double azv = new Azimute(lat1, lon1, lat2, lon2).getAzimuteVerdadeiro();
+  /**
+   * Calcula o azimute verdadeiro entre duas coordenadas geográficas.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return azimute em graus decimais
+   */
+  public Double calcularAzv(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double azv = new Azimute(origem, destino).getAzimuteVerdadeiro();
     LOGGER.debug("{}", azv);
     return azv;
   }
 
-  public String geomagnetismoInfo(Double lat1, Double lon1, Double lat2, Double lon2) {
-    return new Azimute(lat1, lon1, lat2, lon2).getGeomagnetismoInfo();
+  /**
+   * Consulta as informações de geomagnetismo da coordenada de origem.
+   *
+   * @param origem coordenada de origem
+   * @return azimute em graus decimais
+   */
+  public String geoMagnetismo(CoordenadaGeografica origem) {
+    return new Azimute(origem, origem).getGeomagnetismo();
   }
 
 }

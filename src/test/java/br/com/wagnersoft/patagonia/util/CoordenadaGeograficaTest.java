@@ -27,7 +27,7 @@ public class CoordenadaGeograficaTest {
     assertThat(dh).isNotNull();
     assertThat(dv).isNotNull();
     assertThat(o.toString()).isEqualTo("Lat: 1,000000, Lon: 1,000000, Alt: 0,00 m");
-    assertThat(Math.round(dh)).isEqualTo(157426);
+    assertThat(Math.round(dh)).isEqualTo(157250);
     assertThat(Math.round(dv)).isEqualTo(156900);
   }
 
@@ -55,7 +55,7 @@ public class CoordenadaGeograficaTest {
     double dv = c.vincentyDistance(o);
 
     //Assert
-    assertThat(Math.round(dh)).isEqualTo(111319);
+    assertThat(Math.round(dh)).isEqualTo(111195);
     assertThat(Math.round(dv)).isEqualTo(111319);
   }
 

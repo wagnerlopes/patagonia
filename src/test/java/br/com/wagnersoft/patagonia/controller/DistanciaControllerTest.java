@@ -31,8 +31,15 @@ class DistanciaControllerTest {
 
   private MockMvc mockMvc;
 
+  private CoordenadaGeografica origem;
+
+  private CoordenadaGeografica destino;
+
   @BeforeEach
   void setup() {
+    origem = new CoordenadaGeografica(-23.5, -47.5, 1.0);
+    destino = new CoordenadaGeografica(-23.4, -46.5, 1.0);
+
     mockMvc = MockMvcBuilders
         .standaloneSetup(controller)
         .build();
@@ -42,26 +49,19 @@ class DistanciaControllerTest {
   void deveObterDistanciaHaversine() throws Exception {
 
     // Arrange
-    double lat1 = -23.5;
-    double lon1 = -47.5;
-    double alt1 = 1.0;
-    double lat2 = -22.5;
-    double lon2 = -46.5;
-    double alt2 = 1.0;
+    Double distancia = origem.haversineDistance(destino);
 
-    Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).haversineDistance(new CoordenadaGeografica(lat2, lon2, alt2));
-
-    when(geoSvc.calcularDistância1(lat1, lon1, alt1, lat2, lon2, alt2)).thenReturn(distancia);
+    when(geoSvc.calcularDistanciaHaversine(origem, destino)).thenReturn(distancia);
     
     // Act
     MockHttpServletResponse response = mockMvc.perform(
         get("/distancias/haversine")
-        .param("lat1", String.valueOf(lat1))
-        .param("lon1", String.valueOf(lon1))
-        .param("alt1", String.valueOf(alt1))
-        .param("lat2", String.valueOf(lat2))
-        .param("lon2", String.valueOf(lon2))
-        .param("alt2", String.valueOf(alt2))
+        .param("lat1", String.valueOf(origem.getLatitude()))
+        .param("lon1", String.valueOf(origem.getLongitude()))
+        .param("alt1", String.valueOf(1.0))
+        .param("lat2", String.valueOf(destino.getLatitude()))
+        .param("lon2", String.valueOf(destino.getLongitude()))
+        .param("alt2", String.valueOf(1.0))
         )
         .andExpect(status().isOk())
         .andReturn()
@@ -78,26 +78,19 @@ class DistanciaControllerTest {
   void deveObterDistanciaVincenty() throws Exception {
 
     // Arrange
-    double lat1 = -23.5;
-    double lon1 = -47.5;
-    double alt1 = 1.0;
-    double lat2 = -22.5;
-    double lon2 = -46.5;
-    double alt2 = 1.0;
+    Double distancia = origem.vincentyDistance(destino);
 
-    Double distancia = new CoordenadaGeografica(lat1, lon1, alt1).vincentyDistance(new CoordenadaGeografica(lat2, lon2, alt2));
-
-    when(geoSvc.calcularDistância2(lat1, lon1, alt1, lat2, lon2, alt2)).thenReturn(distancia);
+    when(geoSvc.calcularDistanciaVincenty(origem, destino)).thenReturn(distancia);
     
     // Act
     MockHttpServletResponse response = mockMvc.perform(
         get("/distancias/vincenty")
-        .param("lat1", String.valueOf(lat1))
-        .param("lon1", String.valueOf(lon1))
-        .param("alt1", String.valueOf(alt1))
-        .param("lat2", String.valueOf(lat2))
-        .param("lon2", String.valueOf(lon2))
-        .param("alt2", String.valueOf(alt2))
+        .param("lat1", String.valueOf(origem.getLatitude()))
+        .param("lon1", String.valueOf(origem.getLongitude()))
+        .param("alt1", String.valueOf(1.0))
+        .param("lat2", String.valueOf(destino.getLatitude()))
+        .param("lon2", String.valueOf(destino.getLongitude()))
+        .param("alt2", String.valueOf(1.0))
         )
         .andExpect(status().isOk())
         .andReturn()

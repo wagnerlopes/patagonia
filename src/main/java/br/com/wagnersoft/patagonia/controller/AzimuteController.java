@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.wagnersoft.patagonia.service.GeodesiaService;
+import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 /** 
  * AzimuteController.
@@ -30,13 +31,17 @@ public class AzimuteController {
 
   @GetMapping("/verdadeiro")
   public ResponseEntity<Double> azimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
-    Double azv = this.geoSvc.calcularAzv(lat1, lon1, lat2, lon2);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1);
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2);
+    Double azv = this.geoSvc.calcularAzv(origem, destino);
     return ResponseEntity.ok(azv);
   }
 
   @GetMapping("/magnetico")
   public ResponseEntity<Double> azimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
-    Double azm = this.geoSvc.calcularAzm(lat1, lon1, lat2, lon2);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1);
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2);
+    Double azm = this.geoSvc.calcularAzm(origem, destino);
     return ResponseEntity.ok(azm);
   }
 

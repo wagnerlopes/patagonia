@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 
 /**
  * Coordenada geográfica de um ponto.
@@ -15,137 +17,253 @@ import jakarta.validation.constraints.DecimalMin;
  * @version 1.0.0
  * @author Wagner Lopes
  */
-public class CoordenadaGeografica {
+@Getter
+@EqualsAndHashCode
+public final class CoordenadaGeografica {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(CoordenadaGeografica.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(CoordenadaGeografica.class);
 
-	// Parâmetros do elipsóide WGS84
-	private static final double ACHATAMENTO = 1.0 / 298.257223563;
-	
-	private static final double RAIO_TERRA = 6378137.0; // semi-eixo equatorial 
-	
-	private static final double RAIO_POLAR = (1.0 - ACHATAMENTO) * RAIO_TERRA;  // semi-eixo polar
+  /** raio médio terrestre para cálculo Haversine */
+  private static final double RAIO_MEDIO_TERRA = 6_371_008.8;
 
-	private static final double TO_RADIANS = Math.PI / 180.0;
-	
-	@DecimalMin(value = "-90.0", message = "A latitude deve ser maior ou igual a -90.0")
-	@DecimalMax(value = "90.0", message = "A latitude deve ser menor ou igual a 90.0")
-	private double latitude;
+  // Parâmetros do elipsóide WGS84
+  
+  /** achatamento  terrestre */
+  private static final double ACHATAMENTO = 1.0 / 298.257223563;
 
-	@DecimalMin(value = "-180.0", message = "A longitude deve ser maior ou igual a -180.0")
-	@DecimalMax(value = "180.0", message = "A longitude deve ser menor ou igual a 180.0")
-	private double longitude;
+  /** semi-eixo equatorial */
+  private static final double RAIO_TERRA = 6_378_137.0;  
 
-	private double altitude;   // metros
+  /** semi-eixo polar */
+  private static final double RAIO_POLAR = (1.0 - ACHATAMENTO) * RAIO_TERRA;
 
-	public CoordenadaGeografica(double latitude, double longitude, double altitude) {
-		this.latitude = latitude;
-		this.longitude = longitude;
-		this.altitude = altitude;
-	}
+  /** fator de conversão de graus para radiano */
+  private static final double TO_RADIANS = Math.PI / 180.0;
 
-	@Override
-	public String toString() {
-		return String.format(Locale.forLanguageTag("pt-BR"), "Lat: %.6f, Lon: %.6f, Alt: %.2f m", latitude, longitude, altitude);
-	}
+  // Constantes para controle da  convergência
+  private static final double TOLERANCIA_VINCENTY = 1e-12;
 
-	/**
-	 * Calcula a distância entre esta coordenada e outra usando a fórmula de Haversine.
-	 * @param outra Coordenada destino
-	 * @return distância em metros
-	 */
-	public double haversineDistance(CoordenadaGeografica outra) {
+  private static final int MAX_ITERACOES_VINCENTY = 100;
+  
+  @DecimalMin(value = "-90.0", message = "A latitude deve ser maior ou igual a -90.0")
+  @DecimalMax(value = "90.0", message = "A latitude deve ser menor ou igual a 90.0")
+  private final double latitude;
+
+  @DecimalMin(value = "-180.0", message = "A longitude deve ser maior ou igual a -180.0")
+  @DecimalMax(value = "180.0", message = "A longitude deve ser menor ou igual a 180.0")
+  private final double longitude;
+
+  /** altitude em metros. */
+  private final double altitude;
+
+  public CoordenadaGeografica(double latitude, double longitude, double altitude) {
+    if (!Double.isFinite(latitude) || latitude < -90.0 || latitude > 90.0) {
+      throw new IllegalArgumentException("Latitude inválida: " + latitude);
+    }
+
+    if (!Double.isFinite(longitude) || longitude < -180.0 || longitude > 180.0) {
+      throw new IllegalArgumentException("Longitude inválida: " + longitude);
+    }
+
+    if (!Double.isFinite(altitude)) {
+      throw new IllegalArgumentException("Altitude inválida: " + altitude);
+    }
+
+    this.latitude = latitude;
+    this.longitude = longitude;
+    this.altitude = altitude;
+  }
+
+  /** Construtor com latitude, longitude e altitude = 0 metros.
+   * @param latitude
+   * @param longitude
+   */
+  public CoordenadaGeografica(double latitude, double longitude) {
+    this(latitude, longitude, 0.0);
+  }
+
+  @Override
+  public String toString() {
+    return String.format(Locale.forLanguageTag("pt-BR"), "Lat: %.6f, Lon: %.6f, Alt: %.2f m", latitude, longitude, altitude);
+  }
+
+  /**
+   * Calcula a distância entre esta coordenada e outra usando a fórmula de Haversine.
+   * 
+   * @param outra coordenada de destino
+   * @return distância em metros
+   */
+  public double haversineDistance(CoordenadaGeografica outra) {
 
     LOGGER.debug("Origem -> {}", this);
     LOGGER.debug("Destino -> {}", outra);
-	  
-		double lat1 = this.latitude * TO_RADIANS;
-		double lon1 = this.longitude * TO_RADIANS;
-		double lat2 = outra.latitude * TO_RADIANS;
-		double lon2 = outra.longitude * TO_RADIANS;
-		
-		double dLat = lat2 - lat1;
-		double dLon = lon2 - lon1;
 
-		double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    double lat1 = this.latitude * TO_RADIANS;
+    double lon1 = this.longitude * TO_RADIANS;
+    double lat2 = outra.latitude * TO_RADIANS;
+    double lon2 = outra.longitude * TO_RADIANS;
 
-		double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    double dLat = lat2 - lat1;
+    double dLon = lon2 - lon1;
 
-		double distanciaSuperficie = RAIO_TERRA * c;
+    double a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
-		// Considera diferença de altitude
-		double dAlt = outra.altitude - this.altitude;
+    double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-		double distancia = Math.sqrt(distanciaSuperficie * distanciaSuperficie + dAlt * dAlt);
+    double distanciaSuperficie = RAIO_MEDIO_TERRA * c;
 
-		LOGGER.info("Distância (Haversie): {}", distancia);
-		return distancia;
-	}
+    // Considera diferença de altitude
+    double dAlt = outra.altitude - this.altitude;
 
-	/**
-	 * Calcula a distância entre esta coordenada e outra usando a fórmula de Vincenty.
-	 * @param outra Coordenada destino
-	 * @return distância em metros
-	 */
-	public double vincentyDistance(CoordenadaGeografica outra) {
+    double distancia = Math.sqrt(distanciaSuperficie * distanciaSuperficie + dAlt * dAlt);
+
+    LOGGER.info("Distância (Haversie): {}", distancia);
+    return distancia;
+  }
+
+  /**
+   * Calcula a distância entre esta coordenada e outra usando a fórmula de Vincenty.
+   * 
+   * @param outra coordenada de destino
+   * @return distância em metros
+   */
+  public double vincentyDistance(CoordenadaGeografica outra) {
 
     LOGGER.debug("Origem -> {}", this);
     LOGGER.debug("Destino -> {}", outra);
 
-		double lat1 = this.latitude * TO_RADIANS;
-		double lon1 = this.longitude * TO_RADIANS;
-		double lat2 = outra.latitude * TO_RADIANS;
-		double lon2 = outra.longitude * TO_RADIANS;
+    double lat1 = this.latitude * TO_RADIANS;
+    double lon1 = this.longitude * TO_RADIANS;
+    double lat2 = outra.latitude * TO_RADIANS;
+    double lon2 = outra.longitude * TO_RADIANS;
 
-		double L = lon2 - lon1;
-		
-		double U1 = Math.atan((1 - ACHATAMENTO) * Math.tan(lat1));
-		double U2 = Math.atan((1 - ACHATAMENTO) * Math.tan(lat2));
+    double L = lon2 - lon1;
 
-		double sinU1 = Math.sin(U1);
-		double cosU1 = Math.cos(U1);
-		double sinU2 = Math.sin(U2);
-		double cosU2 = Math.cos(U2);
+    double U1 = Math.atan((1 - ACHATAMENTO) * Math.tan(lat1));
+    double U2 = Math.atan((1 - ACHATAMENTO) * Math.tan(lat2));
 
-		double lambda = L, lambdaPrev;
-		double sinSigma, cosSigma, sigma, cosSqAlpha, cos2SigmaM;
-		int iterLimit = 100;
+    double sinU1 = Math.sin(U1);
+    double cosU1 = Math.cos(U1);
+    double sinU2 = Math.sin(U2);
+    double cosU2 = Math.cos(U2);
 
-		do {
-			double sinLambda = Math.sin(lambda);
-			double cosLambda = Math.cos(lambda);
-			
-			sinSigma = Math.sqrt((cosU2 * sinLambda) * (cosU2 * sinLambda) +
-					(cosU1 * sinU2 - sinU1 * cosU2 * cosLambda) * (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda));
+    double lambda = L, lambdaPrev;
+    double sinSigma, cosSigma, sigma, cosSqAlpha, cos2SigmaM;
+    
+    // Verifica se os pontos são coincidentes
+    if (Double.compare(this.latitude, outra.latitude) == 0
+        && Double.compare(this.longitude, outra.longitude) == 0) {
+      return 0.0; 
+    }
 
-			if (sinSigma == 0) return 0; // pontos coincidentes
+    // Inicia cálculo da convergência
+    int iteracoes = 0;
+    boolean convergiu = false;
+    
+    do {
+      
+      double sinLambda = Math.sin(lambda);
+      double cosLambda = Math.cos(lambda);
 
-			cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
-			sigma = Math.atan2(sinSigma, cosSigma);
-			
-			double sinAlpha = cosU1 * cosU2 * sinLambda / sinSigma;
-			cosSqAlpha = 1 - sinAlpha * sinAlpha;
-			cos2SigmaM = cosSigma - 2 * sinU1 * sinU2 / cosSqAlpha;
-			
-			if (Double.isNaN(cos2SigmaM)) cos2SigmaM = 0; // equador
+      sinSigma = Math.sqrt((cosU2 * sinLambda) * (cosU2 * sinLambda) +
+          (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda) * (cosU1 * sinU2 - sinU1 * cosU2 * cosLambda));
 
-			double C = ACHATAMENTO / 16 * cosSqAlpha * (4 + ACHATAMENTO * (4 - 3 * cosSqAlpha));
+      // Caso excepcional no cáculo
+      if (sinSigma == 0.0) {
+        throw new ArithmeticException("Configuração geodésica singular no algoritmo de Vincenty.");
+      }
+      
+      cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
+      sigma = Math.atan2(sinSigma, cosSigma);
 
-			lambdaPrev = lambda;
-			lambda = L + (1 - C) * ACHATAMENTO * sinAlpha * (sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
+      double sinAlpha = cosU1 * cosU2 * sinLambda / sinSigma;
+      cosSqAlpha = 1 - sinAlpha * sinAlpha;
+      cos2SigmaM = cosSigma - 2 * sinU1 * sinU2 / cosSqAlpha;
 
-		} while (Math.abs(lambda - lambdaPrev) > 1e-12 && --iterLimit > 0);
+      if (Double.isNaN(cos2SigmaM)) cos2SigmaM = 0; // equador
 
-		double uSq = cosSqAlpha * (RAIO_TERRA * RAIO_TERRA - RAIO_POLAR * RAIO_POLAR) / (RAIO_POLAR * RAIO_POLAR);
-		double A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
-		double B = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
-		double deltaSigma = B * sinSigma * (cos2SigmaM + B / 4 *
-				(cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM) - B / 6 * cos2SigmaM * (-3 + 4 * sinSigma * sinSigma) * (-3 + 4 * cos2SigmaM * cos2SigmaM)));
+      double C = ACHATAMENTO / 16 * cosSqAlpha * (4 + ACHATAMENTO * (4 - 3 * cosSqAlpha));
 
-		double distancia = RAIO_POLAR * A * (sigma - deltaSigma);
-		
-		LOGGER.info("Distância (Vicenty): {}", distancia);
-		return distancia;
-	}
+      lambdaPrev = lambda;
+      lambda = L + (1 - C) * ACHATAMENTO * sinAlpha * (sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
+
+      iteracoes++;
+
+      // Verifica se foi alcançada a convergência
+      convergiu = Double.isFinite(lambda) && Math.abs(lambda - lambdaPrev) <= TOLERANCIA_VINCENTY;
+      
+    } while (!convergiu && iteracoes < MAX_ITERACOES_VINCENTY);
+
+    // Caso não alcace a convergência
+    if (!convergiu) {
+      LOGGER.warn("Vincenty não convergiu após {} iterações. Origem: {}, Destino: {}", iteracoes, this, outra);
+      throw new ArithmeticException("Falha na convergência do algoritmo de Vincenty.");
+    }
+
+    // Cálculo prossegue após alcançar a convergência
+    double uSq = cosSqAlpha * (RAIO_TERRA * RAIO_TERRA - RAIO_POLAR * RAIO_POLAR) / (RAIO_POLAR * RAIO_POLAR);
+    double A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
+    double B = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
+    double deltaSigma = B * sinSigma * (cos2SigmaM + B / 4 *
+        (cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM) - B / 6 * cos2SigmaM * (-3 + 4 * sinSigma * sinSigma) * (-3 + 4 * cos2SigmaM * cos2SigmaM)));
+
+    double distancia = RAIO_POLAR * A * (sigma - deltaSigma);
+
+    LOGGER.info("Distância (Vicenty): {}", distancia);
+    return distancia;
+  }
+
+  /**
+   * Calcula a distância espacial em linha reta
+   * entre duas coordenadas geodésicas WGS84.
+   *
+   * Considera as altitudes elipsoidais.
+   *
+   * @param outra coordenada de destino
+   * @return distância espacial em metros
+   */
+  public double distanciaEspacial(CoordenadaGeografica outra) {
+
+    CoordenadaECEF origem = this.toECEF();
+
+    CoordenadaECEF destino = outra.toECEF();
+
+    double distancia = origem.distancia(destino);
+
+    LOGGER.debug("Distância espacial ECEF: {} m", distancia);
+
+    return distancia;
+  }
+
+  /**
+   * Converte coordenadas geodésicas WGS84 para coordenadas cartesianas geocêntricas ECEF.
+   *
+   * @return coordenada ECEF em metros
+   */
+  public CoordenadaECEF toECEF() {
+
+    double phi = Math.toRadians(latitude);
+    double lambda = Math.toRadians(longitude);
+
+    double sinPhi = Math.sin(phi);
+    double cosPhi = Math.cos(phi);
+
+    double sinLambda = Math.sin(lambda);
+    double cosLambda = Math.cos(lambda);
+
+    // Primeira excentricidade ao quadrado
+    double e2 = ACHATAMENTO * (2.0 - ACHATAMENTO);
+
+    // Raio de curvatura na primeira vertical
+    double N = RAIO_TERRA / Math.sqrt(1.0 - e2 * sinPhi * sinPhi);
+
+    double x = (N + altitude) * cosPhi * cosLambda;
+
+    double y = (N + altitude) * cosPhi * sinLambda;
+
+    double z = (N * (1.0 - e2) + altitude) * sinPhi;
+
+    return new CoordenadaECEF(x, y, z);
+  }
 
 }

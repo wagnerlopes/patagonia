@@ -1,0 +1,115 @@
+package br.com.wagnersoft.patagonia.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Offset.offset;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import br.com.wagnersoft.patagonia.util.Azimute;
+import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
+
+class GeodesiaServiceTest {
+
+  private GeodesiaService geoSvc;
+
+  private CoordenadaGeografica origem;
+  private CoordenadaGeografica destino;
+
+  @BeforeEach
+  void setup() {
+
+    geoSvc = new GeodesiaService();
+
+    origem = new CoordenadaGeografica(-23.5, -47.5, 600.0);
+
+    destino = new CoordenadaGeografica(-23.4, -46.5, 700.0);
+  }
+
+  @Test
+  @DisplayName("Deve calcular a distância utilizando Haversine")
+  void deveCalcularDistanciaHaversine() {
+
+    // Arrange
+    double esperado = origem.haversineDistance(destino);
+
+    // Act
+    double resultado =
+        geoSvc.calcularDistanciaHaversine(origem, destino);
+
+    // Assert
+    assertThat(resultado).isCloseTo(esperado, org.assertj.core.data.Offset.offset(1e-6));
+  }
+
+  @Test
+  @DisplayName("Deve calcular a distância utilizando Vincenty")
+  void deveCalcularDistanciaVincenty() {
+
+    // Arrange
+    double esperado = origem.vincentyDistance(destino);
+
+    // Act
+    double resultado = geoSvc.calcularDistanciaVincenty(origem, destino);
+
+    // Assert
+    assertThat(resultado).isCloseTo(esperado, offset(1e-6));
+  }
+
+  @Test
+  @DisplayName("Deve calcular a distância espacial utilizando ECEF")
+  void deveCalcularDistanciaEspacial() {
+
+    // Arrange
+    double esperado = origem.distanciaEspacial(destino);
+
+    // Act
+    double resultado = geoSvc.calcularDistanciaEspacial(origem, destino);
+
+    // Assert
+    assertThat(resultado).isCloseTo(esperado, offset(1e-6));
+  }
+
+  @Test
+  @DisplayName("Deve calcular o azimute verdadeiro")
+  void deveCalcularAzimuteVerdadeiro() {
+
+    // Arrange
+    double esperado =
+        new Azimute(origem, destino).getAzimuteVerdadeiro();
+
+    // Act
+    double resultado = geoSvc.calcularAzv(origem, destino);
+
+    // Assert
+    assertThat(resultado).isCloseTo(esperado, offset(1e-9));
+  }
+
+  @Test
+  @DisplayName("Deve calcular o azimute magnético")
+  void deveCalcularAzimuteMagnetico() {
+
+    // Arrange
+    double esperado =
+        new Azimute(origem, destino).getAzimuteMagnetico();
+
+    // Act
+    double resultado = geoSvc.calcularAzm(origem, destino);
+
+    // Assert
+    assertThat(resultado).isCloseTo(esperado, offset(1e-9));
+  }
+
+  @Test
+  @DisplayName("Deve consultar informações de geomagnetismo")
+  void deveConsultarGeomagnetismo() {
+
+    // Act
+    String resultado = geoSvc.geoMagnetismo(origem);
+
+    // Assert
+    assertThat(resultado)
+    .isNotNull()
+    .isNotBlank();
+  }
+}
