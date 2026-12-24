@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import br.com.wagnersoft.patagonia.util.Azimute;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 import tools.jackson.databind.ObjectMapper;
 
@@ -28,14 +29,22 @@ class NavegacaoControllerTest {
   }
 
   @Test
-  void deveExibirRetornarPontoFinal() throws Exception {
+  void deveExibirPontoFinal() throws Exception {
+
     // Arrange
     double lat1 = -23.5;
     double lon1 = -47.5;
     double azm = 45.0;
     double dist = 1.0;
 
-    CoordenadaGeografica esperado = new CoordenadaGeografica(lat1, lon1, "Origem").pontoDestino(azm, dist);
+    CoordenadaGeografica origem =
+        new CoordenadaGeografica(lat1, lon1, "Origem");
+
+    double declinacao = new Azimute(origem, origem).getDeclinacaoMagnetica();
+
+    double azv = Azimute.magneticToTrue(azm, declinacao);
+
+    CoordenadaGeografica esperado = origem.pontoDestino(azv, dist * 1000.0);
 
     // Act
     String response = mockMvc.perform(
@@ -50,11 +59,14 @@ class NavegacaoControllerTest {
         .getResponse()
         .getContentAsString();
 
-    CoordenadaGeografica resultado = new ObjectMapper().readValue(response, CoordenadaGeografica.class);
+    CoordenadaGeografica resultado =
+        new ObjectMapper().readValue(
+            response,
+            CoordenadaGeografica.class
+            );
 
     // Assert
     assertThat(resultado).isEqualTo(esperado);
-
   }
 
 }
