@@ -22,13 +22,12 @@ public class GeodesiaService {
   /**
    * Calcula a distância entre duas coordenadas geográficas utilizando algoritmo de Haversine.
    *
-   * @param origem coordenada de origem
-   * @param destino coordenada de destino
+   * @param origem coordenada geográfica da origem
+   * @param destino coordenada geográfica do destino
    * @return distância em metros
    */
   public Double calcularDistanciaHaversine(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
-        .haversineDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
+    Double distancia = origem.haversineDistance(destino);
     LOGGER.debug("Distância Haversine: {}", distancia);
     return distancia;
   }
@@ -36,13 +35,12 @@ public class GeodesiaService {
   /**
    * Calcula a distância entre duas coordenadas geográficas utilizando algoritmo de Vincenty.
    *
-   * @param origem coordenada de origem
-   * @param destino coordenada de destino
+   * @param origem coordenada geográfica da origem
+   * @param destino coordenadageográfica do destino
    * @return distância em metros
    */
   public Double calcularDistanciaVincenty(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double distancia = new CoordenadaGeografica(origem.getLatitude(), origem.getLongitude(), origem.getAltitude())
-        .vincentyDistance(new CoordenadaGeografica(destino.getLatitude(), destino.getLongitude(), destino.getAltitude()));
+    Double distancia = origem.vincentyDistance(destino);
     LOGGER.debug("Distância Vincenty: {}", distancia);
     return distancia;
   }
@@ -55,7 +53,7 @@ public class GeodesiaService {
    * @return distância em metros
    */
   public Double calcularDistanciaEspacial(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    
+
     double distancia = origem.distanciaEspacial(destino);
 
     LOGGER.debug("Distância espacial ECEF: {}", distancia);
@@ -71,7 +69,7 @@ public class GeodesiaService {
    * @return azimute em graus decimais
    */
   public Double calcularAzm(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double azm = new Azimute(origem, destino).getAzimuteMagnetico();
+    Double azm = new Azimute(origem, destino).getMagnetico();
     LOGGER.debug("{}", azm);
     return azm;
   }
@@ -84,7 +82,7 @@ public class GeodesiaService {
    * @return azimute em graus decimais
    */
   public Double calcularAzv(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double azv = new Azimute(origem, destino).getAzimuteVerdadeiro();
+    Double azv = new Azimute(origem, destino).getVerdadeiro();
     LOGGER.debug("{}", azv);
     return azv;
   }

@@ -11,8 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import br.com.wagnersoft.patagonia.util.CoordenadaPolar;
-import br.com.wagnersoft.patagonia.util.CoordenadaPolar.LatLonDTO;
+import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,7 +35,7 @@ class NavegacaoControllerTest {
     double azm = 45.0;
     double dist = 1.0;
 
-    LatLonDTO esperado = new CoordenadaPolar(lat1, lon1).pontoFinal(azm, dist);
+    CoordenadaGeografica esperado = new CoordenadaGeografica(lat1, lon1, "Origem").pontoDestino(azm, dist);
 
     // Act
     String response = mockMvc.perform(
@@ -51,7 +50,7 @@ class NavegacaoControllerTest {
         .getResponse()
         .getContentAsString();
 
-    LatLonDTO resultado = new ObjectMapper().readValue(response, LatLonDTO.class);
+    CoordenadaGeografica resultado = new ObjectMapper().readValue(response, CoordenadaGeografica.class);
 
     // Assert
     assertThat(resultado).isEqualTo(esperado);

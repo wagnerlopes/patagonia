@@ -37,8 +37,8 @@ class DistanciaControllerTest {
 
   @BeforeEach
   void setup() {
-    origem = new CoordenadaGeografica(-23.5, -47.5, 1.0);
-    destino = new CoordenadaGeografica(-23.4, -46.5, 1.0);
+    origem = new CoordenadaGeografica(-23.5, -47.5, "Origem");
+    destino = new CoordenadaGeografica(-23.4, -46.5, "Destino");
 
     mockMvc = MockMvcBuilders
         .standaloneSetup(controller)
@@ -58,10 +58,10 @@ class DistanciaControllerTest {
         get("/distancias/haversine")
         .param("lat1", String.valueOf(origem.getLatitude()))
         .param("lon1", String.valueOf(origem.getLongitude()))
-        .param("alt1", String.valueOf(1.0))
+        .param("alt1", String.valueOf(0.0))
         .param("lat2", String.valueOf(destino.getLatitude()))
         .param("lon2", String.valueOf(destino.getLongitude()))
-        .param("alt2", String.valueOf(1.0))
+        .param("alt2", String.valueOf(0.0))
         )
         .andExpect(status().isOk())
         .andReturn()
@@ -87,10 +87,10 @@ class DistanciaControllerTest {
         get("/distancias/vincenty")
         .param("lat1", String.valueOf(origem.getLatitude()))
         .param("lon1", String.valueOf(origem.getLongitude()))
-        .param("alt1", String.valueOf(1.0))
+        .param("alt1", String.valueOf(0.0))
         .param("lat2", String.valueOf(destino.getLatitude()))
         .param("lon2", String.valueOf(destino.getLongitude()))
-        .param("alt2", String.valueOf(1.0))
+        .param("alt2", String.valueOf(0.0))
         )
         .andExpect(status().isOk())
         .andReturn()

@@ -14,7 +14,10 @@ import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 /** 
- * AzimuteController.
+ * Controller Spring MVC responsável por gerenciar as requisições relacionadas ao cálculo de <strong>azimutes</strong>.
+ * <p>
+ * Centraliza os endpoints referentes ao cáculo de azimutes através do caminho base {@code /azimutes}.
+ * </p>
  * 
  * @since 1.0.0
  * @version 1.0.0
@@ -31,16 +34,16 @@ public class AzimuteController {
 
   @GetMapping("/verdadeiro")
   public ResponseEntity<Double> azimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
-    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1);
-    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
     Double azv = this.geoSvc.calcularAzv(origem, destino);
     return ResponseEntity.ok(azv);
   }
 
   @GetMapping("/magnetico")
   public ResponseEntity<Double> azimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
-    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1);
-    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
     Double azm = this.geoSvc.calcularAzm(origem, destino);
     return ResponseEntity.ok(azm);
   }

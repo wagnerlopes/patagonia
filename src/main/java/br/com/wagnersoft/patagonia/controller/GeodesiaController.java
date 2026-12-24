@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import br.com.wagnersoft.patagonia.service.MunicipioService;
 
 /** 
- * GeodesiaController.
+ * Controller Spring MVC responsável por gerenciar as requisições relacionadas ao contexto de geodésia no mapa OSM.
+ * <p>
+ * Centraliza o endpoint referentes ao mapa OSM através do caminho base {@code /geodesia}.
+ * </p>
  * 
  * @since 1.0.0
  * @version 1.0.0

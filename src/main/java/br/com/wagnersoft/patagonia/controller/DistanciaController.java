@@ -14,7 +14,10 @@ import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 /** 
- * DistanciaController.
+ * Controller Spring MVC responsável por gerenciar as requisições relacionadas ao cálculo de <strong>distâncias</strong>.
+ * <p>
+ * Centraliza os endpoints referentes ao cáculo de distâncias através do caminho base {@code /distancias}.
+ * </p>
  * 
  * @since 1.0.0
  * @version 1.0.0
@@ -33,23 +36,23 @@ public class DistanciaController {
 
   @GetMapping("/haversine")
   public ResponseEntity<DistanciaDTO> distanciaHaversine(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
-    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, alt1);
-    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, alt2);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
     DistanciaDTO result = this.calcInfo(origem, destino, true);
     return ResponseEntity.ok(result);
   }
 
   @GetMapping("/vincenty")
   public ResponseEntity<DistanciaDTO> distanciaVincenty(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
-    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, alt1);
-    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, alt2);
+    CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
+    CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
     DistanciaDTO result = this.calcInfo(origem, destino, false);
     return ResponseEntity.ok(result);
   }
 
   private DistanciaDTO calcInfo(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
     Double distancia = haversine ? this.geoSvc.calcularDistanciaHaversine(origem, destino) :
-        this.geoSvc.calcularDistanciaVincenty(origem, destino);
+      this.geoSvc.calcularDistanciaVincenty(origem, destino);
     Double azv = this.geoSvc.calcularAzv(origem, destino);
     Double azm = this.geoSvc.calcularAzm(origem, destino);
     String gmInfo = this.geoSvc.geoMagnetismo(origem);

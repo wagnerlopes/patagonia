@@ -411,9 +411,9 @@ async function onNavegarClick(e) {
   try {
     const data = await consultarNavegacao(latitude, longitude, azimute, distancia);
     if (data) {
-  	  console.log("Destino: ", data);
-	  const lat2 = Number.isNaN(data.lat) ? "Valor inválido" : Number(data.lat).toFixed(6);
-	  const lon2 = Number.isNaN(data.lon) ? "Valor inválido" : Number(data.lon).toFixed(6);
+  	  console.log("Ponto de destino: ", data);
+	  const lat2 = Number.isNaN(data.latitude) ? "Valor inválido" : Number(data.latitude).toFixed(6);
+	  const lon2 = Number.isNaN(data.longitude) ? "Valor inválido" : Number(data.longitude).toFixed(6);
       const fim = L.marker([lat2, lon2]);
       const linha = L.polyline([[latitude, longitude], fim.getLatLng()], {color: 'red'});
       fim.addTo(App.layerLocais);

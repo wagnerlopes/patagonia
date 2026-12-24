@@ -22,9 +22,9 @@ class GeodesiaServiceTest {
 
     geoSvc = new GeodesiaService();
 
-    origem = new CoordenadaGeografica(-23.5, -47.5, 600.0);
+    origem = new CoordenadaGeografica(-23.5, -47.5, 600.0, "Origem");
 
-    destino = new CoordenadaGeografica(-23.4, -46.5, 700.0);
+    destino = new CoordenadaGeografica(-23.4, -46.5, 700.0, "Destino");
   }
 
   @Test
@@ -76,7 +76,7 @@ class GeodesiaServiceTest {
 
     // Arrange
     double esperado =
-        new Azimute(origem, destino).getAzimuteVerdadeiro();
+        new Azimute(origem, destino).getVerdadeiro();
 
     // Act
     double resultado = geoSvc.calcularAzv(origem, destino);
@@ -91,7 +91,7 @@ class GeodesiaServiceTest {
 
     // Arrange
     double esperado =
-        new Azimute(origem, destino).getAzimuteMagnetico();
+        new Azimute(origem, destino).getMagnetico();
 
     // Act
     double resultado = geoSvc.calcularAzm(origem, destino);
