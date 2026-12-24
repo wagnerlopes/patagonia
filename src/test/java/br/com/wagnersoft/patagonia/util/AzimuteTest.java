@@ -11,8 +11,8 @@ public class AzimuteTest {
   
   @BeforeEach
   void setup() {
-    CoordenadaGeografica origem = new CoordenadaGeografica(-23.166864, -47.061320);
-    CoordenadaGeografica destino = new CoordenadaGeografica(-23.2310352, -46.9986411);
+    CoordenadaGeografica origem = new CoordenadaGeografica(-23.166864, -47.061320, "Origem");
+    CoordenadaGeografica destino = new CoordenadaGeografica(-23.2310352, -46.9986411, "Destino");
     a = new Azimute(origem, destino);
   }
 
@@ -23,7 +23,7 @@ public class AzimuteTest {
     Long azv = 138L;
     
     // Act
-    Double az = a.getAzimuteVerdadeiro();
+    Double az = a.getVerdadeiro();
     System.out.println(a.toString());
     a.getGeomagnetismo();
     
@@ -38,7 +38,7 @@ public class AzimuteTest {
     Long azm = 160L;
 
     // Act
-    Double az = a.getAzimuteMagnetico();
+    Double az = a.getMagnetico();
 
     // Assert
     assertThat(Math.round(az)).isEqualTo(azm);

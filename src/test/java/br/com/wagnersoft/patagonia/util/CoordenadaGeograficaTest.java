@@ -11,13 +11,13 @@ public class CoordenadaGeograficaTest {
 
   @BeforeEach
   void setup() {
-    c = new CoordenadaGeografica(0, 0, 0);
+    c = new CoordenadaGeografica(0, 0, 0, "Origem");
   }
 
   @Test
   void calcularDistancia() {
     // Arrange
-    CoordenadaGeografica o = new CoordenadaGeografica(1, 1, 0);
+    CoordenadaGeografica o = new CoordenadaGeografica(1, 1, 0, "Destino");
 
     // Act
     double dh = c.haversineDistance(o);
@@ -26,7 +26,7 @@ public class CoordenadaGeograficaTest {
     //Assert
     assertThat(dh).isNotNull();
     assertThat(dv).isNotNull();
-    assertThat(o.toString()).isEqualTo("Lat: 1,000000, Lon: 1,000000, Alt: 0,00 m");
+    assertThat(o.toString()).isEqualTo("Lat: 1,000000, Lon: 1,000000, Alt: 0,00 m, Descrição: Destino");
     assertThat(Math.round(dh)).isEqualTo(157250);
     assertThat(Math.round(dv)).isEqualTo(156900);
   }
@@ -34,7 +34,7 @@ public class CoordenadaGeograficaTest {
   @Test
   void calcularDistanciaMesmoPonto() {
     // Arrange
-    CoordenadaGeografica o = new CoordenadaGeografica(0, 0, 0);
+    CoordenadaGeografica o = new CoordenadaGeografica(0, 0, 0, "Destino");
 
     // Act
     double dh = c.haversineDistance(o);
@@ -48,7 +48,7 @@ public class CoordenadaGeograficaTest {
   @Test
   void calcularDistanciaEquador() {
     // Arrange
-    CoordenadaGeografica o = new CoordenadaGeografica(0, 1, 0);
+    CoordenadaGeografica o = new CoordenadaGeografica(0, 1, 0, "Destino");
 
     // Act
     double dh = c.haversineDistance(o);

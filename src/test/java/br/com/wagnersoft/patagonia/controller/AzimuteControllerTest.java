@@ -35,8 +35,8 @@ class AzimuteControllerTest {
   
   @BeforeEach
   void setup() {
-    origem = new CoordenadaGeografica(-23.166864, -47.061320);
-    destino = new CoordenadaGeografica(-23.2310352, -46.9986411);
+    origem = new CoordenadaGeografica(-23.166864, -47.061320, "Origem");
+    destino = new CoordenadaGeografica(-23.2310352, -46.9986411, "Destino");
 
     mockMvc = MockMvcBuilders
         .standaloneSetup(controller)
@@ -47,7 +47,7 @@ class AzimuteControllerTest {
   void deveObterAzimuteVerdadeiro() throws Exception {
 
     // Arrange
-    Double esperado = new Azimute(origem, destino).getAzimuteVerdadeiro();
+    Double esperado = new Azimute(origem, destino).getVerdadeiro();
 
     when(geoSvc.calcularAzv(origem, destino)).thenReturn(esperado);
     
@@ -72,7 +72,7 @@ class AzimuteControllerTest {
   void deveObterAzimuteMagnetico() throws Exception {
 
     // Arrange
-    Double esperado = new Azimute(origem, destino).getAzimuteMagnetico();
+    Double esperado = new Azimute(origem, destino).getMagnetico();
 
     when(geoSvc.calcularAzm(origem, destino)).thenReturn(esperado);
     

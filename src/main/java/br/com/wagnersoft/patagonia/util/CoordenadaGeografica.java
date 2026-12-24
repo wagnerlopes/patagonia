@@ -5,6 +5,9 @@ import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import lombok.EqualsAndHashCode;
@@ -26,8 +29,8 @@ public final class CoordenadaGeografica {
   /** raio médio terrestre para cálculo Haversine */
   private static final double RAIO_MEDIO_TERRA = 6_371_008.8;
 
-  // Parâmetros do elipsóide WGS84
-  
+  // Parâmetros do Elipsóide WGS84
+
   /** achatamento  terrestre */
   private static final double ACHATAMENTO = 1.0 / 298.257223563;
 
@@ -44,7 +47,7 @@ public final class CoordenadaGeografica {
   private static final double TOLERANCIA_VINCENTY = 1e-12;
 
   private static final int MAX_ITERACOES_VINCENTY = 100;
-  
+
   @DecimalMin(value = "-90.0", message = "A latitude deve ser maior ou igual a -90.0")
   @DecimalMax(value = "90.0", message = "A latitude deve ser menor ou igual a 90.0")
   private final double latitude;
@@ -56,7 +59,15 @@ public final class CoordenadaGeografica {
   /** altitude em metros. */
   private final double altitude;
 
-  public CoordenadaGeografica(double latitude, double longitude, double altitude) {
+  private final String descricao;
+  
+  @JsonCreator
+  public CoordenadaGeografica(
+      @JsonProperty("latitude") double latitude,
+      @JsonProperty("longitude") double longitude,
+      @JsonProperty("altitude") double altitude,
+      @JsonProperty("descricao") String descricao) {
+    
     if (!Double.isFinite(latitude) || latitude < -90.0 || latitude > 90.0) {
       throw new IllegalArgumentException("Latitude inválida: " + latitude);
     }
@@ -72,19 +83,21 @@ public final class CoordenadaGeografica {
     this.latitude = latitude;
     this.longitude = longitude;
     this.altitude = altitude;
+    this.descricao = descricao;
   }
 
   /** Construtor com latitude, longitude e altitude = 0 metros.
-   * @param latitude
-   * @param longitude
+   * @param latitude graus decimais
+   * @param longitude graus decimais
+   * @param descricao texto descritivo da coordenada
    */
-  public CoordenadaGeografica(double latitude, double longitude) {
-    this(latitude, longitude, 0.0);
+  public CoordenadaGeografica(double latitude, double longitude, String descricao) {
+    this(latitude, longitude, 0.0, descricao);
   }
 
   @Override
   public String toString() {
-    return String.format(Locale.forLanguageTag("pt-BR"), "Lat: %.6f, Lon: %.6f, Alt: %.2f m", latitude, longitude, altitude);
+    return String.format(Locale.forLanguageTag("pt-BR"), "Lat: %.6f, Lon: %.6f, Alt: %.2f m, Descrição: %s", latitude, longitude, altitude, descricao);
   }
 
   /**
@@ -117,7 +130,7 @@ public final class CoordenadaGeografica {
 
     double distancia = Math.sqrt(distanciaSuperficie * distanciaSuperficie + dAlt * dAlt);
 
-    LOGGER.info("Distância (Haversie): {}", distancia);
+    LOGGER.info("Distância (Haversine): {}", distancia);
     return distancia;
   }
 
@@ -149,7 +162,7 @@ public final class CoordenadaGeografica {
 
     double lambda = L, lambdaPrev;
     double sinSigma, cosSigma, sigma, cosSqAlpha, cos2SigmaM;
-    
+
     // Verifica se os pontos são coincidentes
     if (Double.compare(this.latitude, outra.latitude) == 0
         && Double.compare(this.longitude, outra.longitude) == 0) {
@@ -159,9 +172,9 @@ public final class CoordenadaGeografica {
     // Inicia cálculo da convergência
     int iteracoes = 0;
     boolean convergiu = false;
-    
+
     do {
-      
+
       double sinLambda = Math.sin(lambda);
       double cosLambda = Math.cos(lambda);
 
@@ -172,7 +185,7 @@ public final class CoordenadaGeografica {
       if (sinSigma == 0.0) {
         throw new ArithmeticException("Configuração geodésica singular no algoritmo de Vincenty.");
       }
-      
+
       cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosLambda;
       sigma = Math.atan2(sinSigma, cosSigma);
 
@@ -191,7 +204,7 @@ public final class CoordenadaGeografica {
 
       // Verifica se foi alcançada a convergência
       convergiu = Double.isFinite(lambda) && Math.abs(lambda - lambdaPrev) <= TOLERANCIA_VINCENTY;
-      
+
     } while (!convergiu && iteracoes < MAX_ITERACOES_VINCENTY);
 
     // Caso não alcace a convergência
@@ -214,8 +227,7 @@ public final class CoordenadaGeografica {
   }
 
   /**
-   * Calcula a distância espacial em linha reta
-   * entre duas coordenadas geodésicas WGS84.
+   * Calcula a distância espacial em linha reta entre duas coordenadas geodésicas WGS84.
    *
    * Considera as altitudes elipsoidais.
    *
@@ -265,5 +277,52 @@ public final class CoordenadaGeografica {
 
     return new CoordenadaECEF(x, y, z);
   }
+
+  /**
+   * Calcula a coordenada de destino a partir de um azimute verdadeiro e de uma distância.
+   *
+   * Utiliza o modelo esférico da Terra.
+   *
+   * @param azimuteVerdadeiro graus decimais
+   * @param distanciaMetros distância em metros
+   * @return coordenada geográfica de destino
+   */
+  public CoordenadaGeografica pontoDestino(double azimuteVerdadeiro, double distanciaMetros) {
+
+    if (!Double.isFinite(azimuteVerdadeiro)) {
+      throw new IllegalArgumentException("Azimute inválido");
+    }
+
+    if (!Double.isFinite(distanciaMetros) || distanciaMetros < 0) {
+      throw new IllegalArgumentException("Distância inválida");
+    }
+
+    double lat1 = Math.toRadians(latitude);
+    double lon1 = Math.toRadians(longitude);
+
+    double az = Math.toRadians(Azimute.normalizar(azimuteVerdadeiro));
+
+    double distanciaAngular = distanciaMetros / RAIO_MEDIO_TERRA;
+
+    double lat2 =
+          Math.asin(Math.sin(lat1) * Math.cos(distanciaAngular) +
+          Math.cos(lat1) * Math.sin(distanciaAngular) *
+          Math.cos(az)
+        );
+
+    double lon2 = lon1 + Math.atan2(
+        Math.sin(az) * Math.sin(distanciaAngular) * Math.cos(lat1),
+        Math.cos(distanciaAngular) - Math.sin(lat1) * Math.sin(lat2)
+        );
+
+    double latitudeDestino = Math.toDegrees(lat2);
+
+    double longitudeDestino = Math.toDegrees(lon2);
+
+    // Normaliza longitude para [-180, 180)
+    longitudeDestino = ((longitudeDestino + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+
+    return new CoordenadaGeografica(latitudeDestino, longitudeDestino, "Ponto de destino");
+  }  
 
 }
