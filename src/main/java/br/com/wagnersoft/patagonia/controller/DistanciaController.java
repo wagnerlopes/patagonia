@@ -36,31 +36,48 @@ public class DistanciaController {
 
   @GetMapping("/haversine")
   public ResponseEntity<DistanciaDTO> distanciaHaversine(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
+
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
+    
     DistanciaDTO result = this.calcularAzimutesDistancias(origem, destino, true);
+    
+    LOGGER.debug("DTO = {}", result);
+
     return ResponseEntity.ok(result);
   }
 
   @GetMapping("/vincenty")
   public ResponseEntity<DistanciaDTO> distanciaVincenty(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
+
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
+
     DistanciaDTO result = this.calcularAzimutesDistancias(origem, destino, false);
+
+    LOGGER.debug("DTO = {}", result);
+    
     return ResponseEntity.ok(result);
   }
 
   private DistanciaDTO calcularAzimutesDistancias(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
-    Double distancia = haversine ? this.geoSvc.calcularDistanciaHaversine(origem, destino) :
-      this.geoSvc.calcularDistanciaVincenty(origem, destino);
+
+    Double distancia = haversine ?
+        this.geoSvc.calcularDistanciaHaversine(origem, destino) :
+          this.geoSvc.calcularDistanciaVincenty(origem, destino);
+
     Double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
     Double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
+
     String gmInfo = this.geoSvc.obterInformacoesGeomagneticas(origem);
-    DistanciaDTO dto = new DistanciaDTO(distancia, azv, azm, gmInfo);
-    LOGGER.debug("{}", dto);
-    LOGGER.info("Haversine = {}", this.geoSvc.calcularDistanciaHaversine(origem, destino));
-    LOGGER.info("Espacial = {}", this.geoSvc.calcularDistanciaEspacial(origem, destino));
-    return dto;
+
+    DistanciaDTO result = new DistanciaDTO(distancia, azv, azm, gmInfo);
+
+    LOGGER.debug("{}", result);
+    LOGGER.debug("Haversine = {}", this.geoSvc.calcularDistanciaHaversine(origem, destino));
+    LOGGER.debug("Vincenty = {}", this.geoSvc.calcularDistanciaVincenty(origem, destino));
+
+    return result;
   }
 
 }

@@ -31,10 +31,10 @@ public class IndexController {
   private static final Logger LOGGER = LoggerFactory.getLogger(IndexController.class);
 
   @Autowired
-  private MunicipioService munSvc;
+  private IbgeService ibgeSvc;
 
   @Autowired
-  private IbgeService ibgeSvc;
+  private MunicipioService munSvc;
 
   @ModelAttribute("allMunicipios")
   public Map<Long, String> allMunicipios() {
@@ -43,16 +43,22 @@ public class IndexController {
 
   @GetMapping("/")
   public String index(HttpSession session, Model model) throws IOException {
+
     LOGGER.info("+++ Index +++");
+
     session.setMaxInactiveInterval(0);
     model.addAttribute("menu", "index");
-    this.getMunicipioInfo(3524006L, model);
+
+    this.obterInformacoesMunicipais(3524006L, model);
+
     return "index";
   }
 
   @GetMapping("/municipio")
-  public String municipio(Long id, Model model) {
-    this.getMunicipioInfo(id, model);
+  public String obterMunicipio(Long id, Model model) {
+
+    this.obterInformacoesMunicipais(id, model);
+
     return "index";
   }
 
@@ -61,7 +67,7 @@ public class IndexController {
     return "about";
   }
 
-  private void getMunicipioInfo(Long id, Model model) {
+  private void obterInformacoesMunicipais(Long id, Model model) {
     model.addAttribute("municipio", munSvc.findById(id));
     model.addAttribute("populacao", ibgeSvc.obterPopulacao(id));
     model.addAttribute("pib", ibgeSvc.obterPib(id) * 1000);

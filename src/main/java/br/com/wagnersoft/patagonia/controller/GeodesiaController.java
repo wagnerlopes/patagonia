@@ -38,9 +38,12 @@ public class GeodesiaController {
   }
 
   @GetMapping
-  public String geoMap(Model model) {
+  public String geodesia(Model model) {
+
     LOGGER.info("+++ Geodesia +++");
+
     model.addAttribute("menu", "geodesia");
+
     return "geodesia";
   }
 

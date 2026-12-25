@@ -33,18 +33,28 @@ public class AzimuteController {
   private GeodesiaService geoSvc;
 
   @GetMapping("/verdadeiro")
-  public ResponseEntity<Double> azimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
+  public ResponseEntity<Double> obterAzimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
+
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
+
     Double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
+
+    LOGGER.debug("AZV = {}", azv);
+
     return ResponseEntity.ok(azv);
   }
 
   @GetMapping("/magnetico")
-  public ResponseEntity<Double> azimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
+  public ResponseEntity<Double> obterAzimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
+
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
+
     Double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
+
+    LOGGER.debug("AZM = {}", azm);
+
     return ResponseEntity.ok(azm);
   }
 

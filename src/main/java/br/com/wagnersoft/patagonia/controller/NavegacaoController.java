@@ -33,7 +33,7 @@ public class NavegacaoController {
   private GeodesiaService geoSvc;
   
   @GetMapping
-  public ResponseEntity<CoordenadaGeografica> navegarAoDestino(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double azm, @RequestParam Double dist) {
+  public ResponseEntity<CoordenadaGeografica> obterDestino(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double azm, @RequestParam Double dist) {
 
     CoordenadaGeografica coor = new CoordenadaGeografica(lat1, lon1, "Origem");
 
