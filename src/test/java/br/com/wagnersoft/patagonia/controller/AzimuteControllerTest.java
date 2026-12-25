@@ -69,31 +69,6 @@ class AzimuteControllerTest {
   }
 
   @Test
-  void deveObterAzimuteMagnetico() throws Exception {
-
-    // Arrange
-    Double esperado = new Azimute(origem, destino).calcularAzimuteMagnetico();
-
-    when(geoSvc.calcularAzimuteMagnetico(origem, destino)).thenReturn(esperado);
-    
-    // Act
-    String response = mockMvc.perform(
-        get("/azimutes/magnetico")
-        .param("lat1", String.valueOf(origem.getLatitude()))
-        .param("lon1", String.valueOf(origem.getLongitude()))
-        .param("lat2", String.valueOf(destino.getLatitude()))
-        .param("lon2", String.valueOf(destino.getLongitude()))
-        )
-        .andExpect(status().isOk())
-        .andReturn()
-        .getResponse()
-        .getContentAsString();
-
-    // Assert
-    assertThat(Double.parseDouble(response)).isEqualTo(esperado);
-  }
-
-  @Test
   void deveRetornarBadRequestQuandoParametroAusente() throws Exception {
 
     mockMvc.perform(

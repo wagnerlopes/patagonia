@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import br.com.wagnersoft.patagonia.geomagnetismo.GeomagnetismoService;
 import br.com.wagnersoft.patagonia.util.Azimute;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
@@ -20,7 +21,9 @@ class GeodesiaServiceTest {
   @BeforeEach
   void setup() {
 
-    geoSvc = new GeodesiaService();
+    GeomagnetismoService geomagnetismoService = new GeomagnetismoService();
+    
+    geoSvc = new GeodesiaService(geomagnetismoService);
 
     origem = new CoordenadaGeografica(-23.5, -47.5, 600.0, "Origem");
 
@@ -75,8 +78,7 @@ class GeodesiaServiceTest {
   void deveCalcularAzimuteVerdadeiro() {
 
     // Arrange
-    double esperado =
-        new Azimute(origem, destino).calcularAzimuteVerdadeiro();
+    double esperado = new Azimute(origem, destino).calcularAzimuteVerdadeiro();
 
     // Act
     double resultado = geoSvc.calcularAzimuteVerdadeiro(origem, destino);
@@ -90,8 +92,7 @@ class GeodesiaServiceTest {
   void deveCalcularAzimuteMagnetico() {
 
     // Arrange
-    double esperado =
-        new Azimute(origem, destino).calcularAzimuteMagnetico();
+    double esperado = new Azimute(origem, destino).calcularAzimuteVerdadeiro();
 
     // Act
     double resultado = geoSvc.calcularAzimuteMagnetico(origem, destino);

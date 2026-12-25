@@ -7,41 +7,26 @@ import org.junit.jupiter.api.Test;
 
 public class AzimuteTest {
 
-  private Azimute a;
+  private Azimute azm;
   
   @BeforeEach
   void setup() {
     CoordenadaGeografica origem = new CoordenadaGeografica(-23.166864, -47.061320, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(-23.2310352, -46.9986411, "Destino");
-    a = new Azimute(origem, destino);
+    azm = new Azimute(origem, destino);
   }
 
   @Test
   void deveCalcularAzimuteVerdadeiro() {
 
     // Arrange
-    Long azv = 138L;
+    Long esperado = 138L;
     
     // Act
-    Double az = a.calcularAzimuteVerdadeiro();
-    System.out.println(a.toString());
-    a.obterGeomagnetismo();
+    Double resultado = azm.calcularAzimuteVerdadeiro();
     
     // Assert
-    assertThat(Math.round(az)).isEqualTo(azv);
-  }
-
-  @Test
-  void deveCalcularAzimuteMagnetico() {
-
-    // Arrange
-    Long azm = 160L;
-
-    // Act
-    Double az = a.calcularAzimuteMagnetico();
-
-    // Assert
-    assertThat(Math.round(az)).isEqualTo(azm);
+    assertThat(Math.round(resultado)).isEqualTo(esperado);
   }
 
 }

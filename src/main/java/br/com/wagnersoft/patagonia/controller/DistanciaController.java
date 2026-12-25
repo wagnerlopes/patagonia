@@ -62,16 +62,16 @@ public class DistanciaController {
 
   private DistanciaDTO calcularAzimutesDistancias(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
 
-    Double distancia = haversine ?
+    double distancia = haversine ?
         this.geoSvc.calcularDistanciaHaversine(origem, destino) :
           this.geoSvc.calcularDistanciaVincenty(origem, destino);
 
-    Double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
-    Double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
+    double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
+    double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
 
     String gmInfo = this.geoSvc.obterInformacoesGeomagneticas(origem);
 
-    DistanciaDTO result = new DistanciaDTO(distancia, azv, azm, gmInfo);
+    DistanciaDTO result = new DistanciaDTO(distancia / 1000.0, azv, azm, gmInfo);
 
     LOGGER.debug("{}", result);
     LOGGER.debug("Haversine = {}", this.geoSvc.calcularDistanciaHaversine(origem, destino));

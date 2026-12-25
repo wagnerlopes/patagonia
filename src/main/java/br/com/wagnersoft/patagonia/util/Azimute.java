@@ -8,12 +8,12 @@ import org.slf4j.LoggerFactory;
 /**
  * Métodos para tratamento de azimute entre os pontos de origem e o destino.
  * <ul>
- *   <li>Calcula o azimute verdadeiro ou magnético da origem para o destino;</li>
+ *   <li>Calcula o azimute verdadeiro da origem para o destino;</li>
  *   <li>Normaliza azimute para valores enttre 0 e 360 graus;</li>
  *   <li>Converte azimute verdadeiro para magnético;</li>
  *   <li>Converte azimute magnético para verdadeiro;</li>
  * </ul>
- * <p>Fórmula do azimute verdadeiro:<br/>
+ * <p>Fórmula do <strong>Azimute Verdadeiro</strong>:<br/>
  *   <code>θ = atan2(sin(Δλ) * cos(ϕ2​), cos(ϕ1​) * sin(ϕ2​) − sin(ϕ1​) * cos(ϕ2​) *cos(Δλ))</code>
  *   <code>onde Δλ = λ2 ​− λ1​</code>
  * </p>
@@ -30,17 +30,14 @@ public class Azimute {
 
   private final CoordenadaGeografica destino;
 
-  private Geomagnetismo gm;
-
   public Azimute(CoordenadaGeografica origem, CoordenadaGeografica destino) {
     this.origem = requireNonNull(origem, "Origem obrigatória");
     this.destino = requireNonNull(destino, "Destino obrigatório");
-    this.gm = new Geomagnetismo(origem.getLatitude(), origem.getLongitude());
     LOGGER.debug("Origem: {} - Destino: {}", origem, destino);
   }
 
   public String toString() {
-    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), gm.getDeclination(), this.calcularAzimuteVerdadeiro(), this.calcularAzimuteMagnetico());
+    return String.format("Origem: %.6f, %.6f%nDestino: %.6f, %.6f%nAZV: %.1f°", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), this.calcularAzimuteVerdadeiro());
   }
 
   /** Retorna o azimute verdadeiro da origem até o destino.
@@ -62,28 +59,6 @@ public class Azimute {
     LOGGER.debug("Azimute Verdadeiro (RAW): {}", String.format("%.3f°", azv));
 
     return normalizar(azv);
-  }
-
-  /** Retorna o azimute magnético da origem ate o destino.
-   * 
-   * @return azimute magnético emgraus decimais
-   */
-  public double calcularAzimuteMagnetico() {
-    double azM = this.calcularAzimuteVerdadeiro() - gm.getDeclination();
-    LOGGER.debug("Azimute Magnético (RAW): {}", String.format("%.3f°", azM));
-    return normalizar(azM);
-  }
-
-  public double obterDeclinacaoMagnetica() {
-    return gm.getDeclination();
-  }
-
-  /** Retorna as informações de geomagnetismo da origem.
-   * 
-   * @return string contendo informações geomagnéticas
-   */
-  public String obterGeomagnetismo() {
-    return gm.toString();
   }
 
   /** Azimute entre 0 e 360 graus.

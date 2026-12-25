@@ -38,7 +38,7 @@ public class AzimuteController {
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
 
-    Double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
+    double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
 
     LOGGER.debug("AZV = {}", azv);
 
@@ -51,7 +51,7 @@ public class AzimuteController {
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
 
-    Double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
+    double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
 
     LOGGER.debug("AZM = {}", azm);
 

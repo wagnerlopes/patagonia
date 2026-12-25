@@ -130,7 +130,7 @@ public final class CoordenadaGeografica {
 
     double distancia = Math.sqrt(distanciaSuperficie * distanciaSuperficie + dAlt * dAlt);
 
-    LOGGER.info("Distância (Haversine): {}", distancia);
+    LOGGER.info("Distância (Haversine): {} m", distancia);
     return distancia;
   }
 
@@ -224,7 +224,7 @@ public final class CoordenadaGeografica {
 
     double distancia = RAIO_POLAR * A * (sigma - deltaSigma);
 
-    LOGGER.info("Distância (Vicenty): {}", distancia);
+    LOGGER.info("Distância (Vicenty): {} m", distancia);
     return distancia;
   }
 
