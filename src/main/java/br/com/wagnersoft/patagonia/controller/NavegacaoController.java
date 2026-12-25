@@ -35,7 +35,7 @@ public class NavegacaoController {
 
     double azv = Azimute.magneticToTrue(azm, new Azimute(coor, coor).getDeclinacaoMagnetica());
     
-    CoordenadaGeografica result = coor.pontoDestino(azv, dist * 1000.0);
+    CoordenadaGeografica result = coor.calcularDestino(azv, dist * 1000.0);
 
     LOGGER.debug("{}", result);
 
