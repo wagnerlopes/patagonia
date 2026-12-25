@@ -17,7 +17,7 @@ public record CoordenadaECEF(double x, double y, double z) {
    * @param outra coordenada de destino
    * @return distância em metros
    */
-  public double distancia(CoordenadaECEF outra) {
+  public double calcularDistanciaEspacial(CoordenadaECEF outra) {
 
     double dx = outra.x() - this.x();
     double dy = outra.y() - this.y();

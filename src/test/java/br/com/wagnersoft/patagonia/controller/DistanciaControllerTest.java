@@ -49,7 +49,7 @@ class DistanciaControllerTest {
   void deveObterDistanciaHaversine() throws Exception {
 
     // Arrange
-    Double distancia = origem.haversineDistance(destino);
+    Double distancia = origem.calcularDistanciaHaversine(destino);
 
     when(geoSvc.calcularDistanciaHaversine(origem, destino)).thenReturn(distancia);
     
@@ -78,7 +78,7 @@ class DistanciaControllerTest {
   void deveObterDistanciaVincenty() throws Exception {
 
     // Arrange
-    Double distancia = origem.vincentyDistance(destino);
+    Double distancia = origem.calcularDistanciaVincenty(destino);
 
     when(geoSvc.calcularDistanciaVincenty(origem, destino)).thenReturn(distancia);
     

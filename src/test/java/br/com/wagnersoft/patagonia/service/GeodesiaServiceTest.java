@@ -32,7 +32,7 @@ class GeodesiaServiceTest {
   void deveCalcularDistanciaHaversine() {
 
     // Arrange
-    double esperado = origem.haversineDistance(destino);
+    double esperado = origem.calcularDistanciaHaversine(destino);
 
     // Act
     double resultado =
@@ -47,7 +47,7 @@ class GeodesiaServiceTest {
   void deveCalcularDistanciaVincenty() {
 
     // Arrange
-    double esperado = origem.vincentyDistance(destino);
+    double esperado = origem.calcularDistanciaVincenty(destino);
 
     // Act
     double resultado = geoSvc.calcularDistanciaVincenty(origem, destino);
@@ -61,7 +61,7 @@ class GeodesiaServiceTest {
   void deveCalcularDistanciaEspacial() {
 
     // Arrange
-    double esperado = origem.distanciaEspacial(destino);
+    double esperado = origem.calcularDistanciaEspacial(destino);
 
     // Act
     double resultado = geoSvc.calcularDistanciaEspacial(origem, destino);
@@ -76,10 +76,10 @@ class GeodesiaServiceTest {
 
     // Arrange
     double esperado =
-        new Azimute(origem, destino).getVerdadeiro();
+        new Azimute(origem, destino).calcularAzimuteVerdadeiro();
 
     // Act
-    double resultado = geoSvc.calcularAzv(origem, destino);
+    double resultado = geoSvc.calcularAzimuteVerdadeiro(origem, destino);
 
     // Assert
     assertThat(resultado).isCloseTo(esperado, offset(1e-9));
@@ -91,10 +91,10 @@ class GeodesiaServiceTest {
 
     // Arrange
     double esperado =
-        new Azimute(origem, destino).getMagnetico();
+        new Azimute(origem, destino).calcularAzimuteMagnetico();
 
     // Act
-    double resultado = geoSvc.calcularAzm(origem, destino);
+    double resultado = geoSvc.calcularAzimuteMagnetico(origem, destino);
 
     // Assert
     assertThat(resultado).isCloseTo(esperado, offset(1e-9));
@@ -105,7 +105,7 @@ class GeodesiaServiceTest {
   void deveConsultarGeomagnetismo() {
 
     // Act
-    String resultado = geoSvc.geoMagnetismo(origem);
+    String resultado = geoSvc.obterInformacoesGeomagneticas(origem);
 
     // Assert
     assertThat(resultado)

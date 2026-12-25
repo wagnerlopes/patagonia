@@ -36,7 +36,7 @@ public class AzimuteController {
   public ResponseEntity<Double> azimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
-    Double azv = this.geoSvc.calcularAzv(origem, destino);
+    Double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
     return ResponseEntity.ok(azv);
   }
 
@@ -44,7 +44,7 @@ public class AzimuteController {
   public ResponseEntity<Double> azimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
-    Double azm = this.geoSvc.calcularAzm(origem, destino);
+    Double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
     return ResponseEntity.ok(azm);
   }
 

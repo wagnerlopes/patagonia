@@ -40,14 +40,14 @@ public class Azimute {
   }
 
   public String toString() {
-    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), gm.getDeclination(), this.getVerdadeiro(), this.getMagnetico());
+    return String.format("Coor1: %.6f, %.6f%nCoor2: %.6f, %.6f%nDM: %.6f°%nAzV: %.1f°%nAzM: %.1f°%n", origem.getLatitude(), origem.getLongitude(), destino.getLatitude(), destino.getLongitude(), gm.getDeclination(), this.calcularAzimuteVerdadeiro(), this.calcularAzimuteMagnetico());
   }
 
   /** Retorna o azimute verdadeiro da origem até o destino.
    * 
    * @return azimute verdadeiro em graus decimais.
    */
-  public double getVerdadeiro() {
+  public double calcularAzimuteVerdadeiro() {
 
     double phi1 = Math.toRadians(origem.getLatitude());
     double phi2 = Math.toRadians(destino.getLatitude());
@@ -68,13 +68,13 @@ public class Azimute {
    * 
    * @return azimute magnético emgraus decimais
    */
-  public double getMagnetico() {
-    double azM = this.getVerdadeiro() - gm.getDeclination();
+  public double calcularAzimuteMagnetico() {
+    double azM = this.calcularAzimuteVerdadeiro() - gm.getDeclination();
     LOGGER.debug("Azimute Magnético (RAW): {}", String.format("%.3f°", azM));
     return normalizar(azM);
   }
-  
-  public double getDeclinacaoMagnetica() {
+
+  public double obterDeclinacaoMagnetica() {
     return gm.getDeclination();
   }
 
@@ -82,7 +82,7 @@ public class Azimute {
    * 
    * @return string contendo informações geomagnéticas
    */
-  public String getGeomagnetismo() {
+  public String obterGeomagnetismo() {
     return gm.toString();
   }
 
@@ -102,7 +102,7 @@ public class Azimute {
    * @param declinacao declinação magnética em graus
    * @return azimute verdadeiro em graus
    */
-  public static double magneticToTrue(double azm, double declinacao) {
+  public static double converterMagneticoParaVerdadeiro(double azm, double declinacao) {
     return normalizar(azm + declinacao);
   }  
 
@@ -114,7 +114,7 @@ public class Azimute {
    * @param declinacao declinação magnética em graus
    * @return azimute magnético em graus
    */
-  public static double trueToMagnetic(double azv, double declinacao) {
+  public static double converterVerdadeiroParaMagnetico(double azv, double declinacao) {
     return normalizar(azv - declinacao);
   }
 

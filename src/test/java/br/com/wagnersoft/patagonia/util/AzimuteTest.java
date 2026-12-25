@@ -23,9 +23,9 @@ public class AzimuteTest {
     Long azv = 138L;
     
     // Act
-    Double az = a.getVerdadeiro();
+    Double az = a.calcularAzimuteVerdadeiro();
     System.out.println(a.toString());
-    a.getGeomagnetismo();
+    a.obterGeomagnetismo();
     
     // Assert
     assertThat(Math.round(az)).isEqualTo(azv);
@@ -38,7 +38,7 @@ public class AzimuteTest {
     Long azm = 160L;
 
     // Act
-    Double az = a.getMagnetico();
+    Double az = a.calcularAzimuteMagnetico();
 
     // Assert
     assertThat(Math.round(az)).isEqualTo(azm);

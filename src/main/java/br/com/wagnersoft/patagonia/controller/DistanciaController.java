@@ -38,7 +38,7 @@ public class DistanciaController {
   public ResponseEntity<DistanciaDTO> distanciaHaversine(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
-    DistanciaDTO result = this.calcInfo(origem, destino, true);
+    DistanciaDTO result = this.calcularAzimutesDistancias(origem, destino, true);
     return ResponseEntity.ok(result);
   }
 
@@ -46,16 +46,16 @@ public class DistanciaController {
   public ResponseEntity<DistanciaDTO> distanciaVincenty(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double alt1, @RequestParam Double lat2, @RequestParam Double lon2, @RequestParam Double alt2) {
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
-    DistanciaDTO result = this.calcInfo(origem, destino, false);
+    DistanciaDTO result = this.calcularAzimutesDistancias(origem, destino, false);
     return ResponseEntity.ok(result);
   }
 
-  private DistanciaDTO calcInfo(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
+  private DistanciaDTO calcularAzimutesDistancias(CoordenadaGeografica origem, CoordenadaGeografica destino, boolean haversine) {
     Double distancia = haversine ? this.geoSvc.calcularDistanciaHaversine(origem, destino) :
       this.geoSvc.calcularDistanciaVincenty(origem, destino);
-    Double azv = this.geoSvc.calcularAzv(origem, destino);
-    Double azm = this.geoSvc.calcularAzm(origem, destino);
-    String gmInfo = this.geoSvc.geoMagnetismo(origem);
+    Double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
+    Double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
+    String gmInfo = this.geoSvc.obterInformacoesGeomagneticas(origem);
     DistanciaDTO dto = new DistanciaDTO(distancia, azv, azm, gmInfo);
     LOGGER.debug("{}", dto);
     LOGGER.info("Haversine = {}", this.geoSvc.calcularDistanciaHaversine(origem, destino));

@@ -60,14 +60,14 @@ public final class CoordenadaGeografica {
   private final double altitude;
 
   private final String descricao;
-  
+
   @JsonCreator
   public CoordenadaGeografica(
       @JsonProperty("latitude") double latitude,
       @JsonProperty("longitude") double longitude,
       @JsonProperty("altitude") double altitude,
       @JsonProperty("descricao") String descricao) {
-    
+
     if (!Double.isFinite(latitude) || latitude < -90.0 || latitude > 90.0) {
       throw new IllegalArgumentException("Latitude inválida: " + latitude);
     }
@@ -106,7 +106,7 @@ public final class CoordenadaGeografica {
    * @param outra coordenada de destino
    * @return distância em metros
    */
-  public double haversineDistance(CoordenadaGeografica outra) {
+  public double calcularDistanciaHaversine(CoordenadaGeografica outra) {
 
     LOGGER.debug("Origem -> {}", this);
     LOGGER.debug("Destino -> {}", outra);
@@ -137,10 +137,12 @@ public final class CoordenadaGeografica {
   /**
    * Calcula a distância entre esta coordenada e outra usando a fórmula de Vincenty.
    * 
+   * Quando o cálculo não converge após n interações finaliza com uma mensagem de erro.
+   * 
    * @param outra coordenada de destino
    * @return distância em metros
    */
-  public double vincentyDistance(CoordenadaGeografica outra) {
+  public double calcularDistanciaVincenty(CoordenadaGeografica outra) {
 
     LOGGER.debug("Origem -> {}", this);
     LOGGER.debug("Destino -> {}", outra);
@@ -234,13 +236,13 @@ public final class CoordenadaGeografica {
    * @param outra coordenada de destino
    * @return distância espacial em metros
    */
-  public double distanciaEspacial(CoordenadaGeografica outra) {
+  public double calcularDistanciaEspacial(CoordenadaGeografica outra) {
 
-    CoordenadaECEF origem = this.toECEF();
+    CoordenadaECEF origem = this.converterParaECEF();
 
-    CoordenadaECEF destino = outra.toECEF();
+    CoordenadaECEF destino = outra.converterParaECEF();
 
-    double distancia = origem.distancia(destino);
+    double distancia = origem.calcularDistanciaEspacial(destino);
 
     LOGGER.debug("Distância espacial ECEF: {} m", distancia);
 
@@ -252,7 +254,7 @@ public final class CoordenadaGeografica {
    *
    * @return coordenada ECEF em metros
    */
-  public CoordenadaECEF toECEF() {
+  public CoordenadaECEF converterParaECEF() {
 
     double phi = Math.toRadians(latitude);
     double lambda = Math.toRadians(longitude);
@@ -305,10 +307,10 @@ public final class CoordenadaGeografica {
     double distanciaAngular = distanciaMetros / RAIO_MEDIO_TERRA;
 
     double lat2 =
-          Math.asin(Math.sin(lat1) * Math.cos(distanciaAngular) +
-          Math.cos(lat1) * Math.sin(distanciaAngular) *
-          Math.cos(az)
-        );
+        Math.asin(Math.sin(lat1) * Math.cos(distanciaAngular) +
+            Math.cos(lat1) * Math.sin(distanciaAngular) *
+            Math.cos(az)
+            );
 
     double lon2 = lon1 + Math.atan2(
         Math.sin(az) * Math.sin(distanciaAngular) * Math.cos(lat1),

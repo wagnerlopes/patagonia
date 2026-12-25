@@ -47,9 +47,9 @@ class AzimuteControllerTest {
   void deveObterAzimuteVerdadeiro() throws Exception {
 
     // Arrange
-    Double esperado = new Azimute(origem, destino).getVerdadeiro();
+    Double esperado = new Azimute(origem, destino).calcularAzimuteVerdadeiro();
 
-    when(geoSvc.calcularAzv(origem, destino)).thenReturn(esperado);
+    when(geoSvc.calcularAzimuteVerdadeiro(origem, destino)).thenReturn(esperado);
     
     // Act
     String response = mockMvc.perform(
@@ -72,9 +72,9 @@ class AzimuteControllerTest {
   void deveObterAzimuteMagnetico() throws Exception {
 
     // Arrange
-    Double esperado = new Azimute(origem, destino).getMagnetico();
+    Double esperado = new Azimute(origem, destino).calcularAzimuteMagnetico();
 
-    when(geoSvc.calcularAzm(origem, destino)).thenReturn(esperado);
+    when(geoSvc.calcularAzimuteMagnetico(origem, destino)).thenReturn(esperado);
     
     // Act
     String response = mockMvc.perform(

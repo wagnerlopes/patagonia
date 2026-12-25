@@ -27,7 +27,7 @@ public class GeodesiaService {
    * @return distância em metros
    */
   public Double calcularDistanciaHaversine(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double distancia = origem.haversineDistance(destino);
+    Double distancia = origem.calcularDistanciaHaversine(destino);
     LOGGER.debug("Distância Haversine: {}", distancia);
     return distancia;
   }
@@ -40,7 +40,7 @@ public class GeodesiaService {
    * @return distância em metros
    */
   public Double calcularDistanciaVincenty(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double distancia = origem.vincentyDistance(destino);
+    Double distancia = origem.calcularDistanciaVincenty(destino);
     LOGGER.debug("Distância Vincenty: {}", distancia);
     return distancia;
   }
@@ -54,7 +54,7 @@ public class GeodesiaService {
    */
   public Double calcularDistanciaEspacial(CoordenadaGeografica origem, CoordenadaGeografica destino) {
 
-    double distancia = origem.distanciaEspacial(destino);
+    double distancia = origem.calcularDistanciaEspacial(destino);
 
     LOGGER.debug("Distância espacial ECEF: {}", distancia);
 
@@ -68,8 +68,8 @@ public class GeodesiaService {
    * @param destino coordenada de destino
    * @return azimute em graus decimais
    */
-  public Double calcularAzm(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double azm = new Azimute(origem, destino).getMagnetico();
+  public Double calcularAzimuteMagnetico(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double azm = new Azimute(origem, destino).calcularAzimuteMagnetico();
     LOGGER.debug("{}", azm);
     return azm;
   }
@@ -81,20 +81,40 @@ public class GeodesiaService {
    * @param destino coordenada de destino
    * @return azimute em graus decimais
    */
-  public Double calcularAzv(CoordenadaGeografica origem, CoordenadaGeografica destino) {
-    Double azv = new Azimute(origem, destino).getVerdadeiro();
+  public Double calcularAzimuteVerdadeiro(CoordenadaGeografica origem, CoordenadaGeografica destino) {
+    Double azv = new Azimute(origem, destino).calcularAzimuteVerdadeiro();
     LOGGER.debug("{}", azv);
     return azv;
   }
 
+  /**
+   * Calcula o azimute verdadeiro entre duas coordenadas geográficas.
+   *
+   * @param origem coordenada de origem
+   * @param destino coordenada de destino
+   * @return azimute em graus decimais
+   */
+  public CoordenadaGeografica calcularDestino(CoordenadaGeografica origem, Double azm, Double distancia) {
+    
+    double dm = new Azimute(origem, origem).obterDeclinacaoMagnetica();
+    
+    double azv = Azimute.converterMagneticoParaVerdadeiro(azm, dm);
+    
+    CoordenadaGeografica destino = origem.calcularDestino(azv, distancia * 1000.0);
+
+    LOGGER.debug("{}", destino);
+    
+    return destino;
+  }
+  
   /**
    * Consulta as informações de geomagnetismo da coordenada de origem.
    *
    * @param origem coordenada de origem
    * @return azimute em graus decimais
    */
-  public String geoMagnetismo(CoordenadaGeografica origem) {
-    return new Azimute(origem, origem).getGeomagnetismo();
+  public String obterInformacoesGeomagneticas(CoordenadaGeografica origem) {
+    return new Azimute(origem, origem).obterGeomagnetismo();
   }
 
 }
