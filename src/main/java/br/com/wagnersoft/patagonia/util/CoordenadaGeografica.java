@@ -287,7 +287,7 @@ public final class CoordenadaGeografica {
    * @param distanciaMetros distância em metros
    * @return coordenada geográfica de destino
    */
-  public CoordenadaGeografica pontoDestino(double azimuteVerdadeiro, double distanciaMetros) {
+  public CoordenadaGeografica calcularDestino(double azimuteVerdadeiro, double distanciaMetros) {
 
     if (!Double.isFinite(azimuteVerdadeiro)) {
       throw new IllegalArgumentException("Azimute inválido");

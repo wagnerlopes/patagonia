@@ -44,7 +44,7 @@ class NavegacaoControllerTest {
 
     double azv = Azimute.magneticToTrue(azm, declinacao);
 
-    CoordenadaGeografica esperado = origem.pontoDestino(azv, dist * 1000.0);
+    CoordenadaGeografica esperado = origem.calcularDestino(azv, dist * 1000.0);
 
     // Act
     String response = mockMvc.perform(
