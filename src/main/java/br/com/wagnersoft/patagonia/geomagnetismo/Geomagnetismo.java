@@ -1,4 +1,4 @@
-package br.com.wagnersoft.patagonia.util;
+package br.com.wagnersoft.patagonia.geomagnetismo;
 
 /***********************************************************************
  * License Statement from the NOAA

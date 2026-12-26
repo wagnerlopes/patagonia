@@ -20,8 +20,8 @@ public class CoordenadaGeograficaTest {
     CoordenadaGeografica o = new CoordenadaGeografica(1, 1, 0, "Destino");
 
     // Act
-    double dh = c.haversineDistance(o);
-    double dv = c.vincentyDistance(o);
+    double dh = c.calcularDistanciaHaversine(o);
+    double dv = c.calcularDistanciaVincenty(o);
 
     //Assert
     assertThat(dh).isNotNull();
@@ -37,8 +37,8 @@ public class CoordenadaGeograficaTest {
     CoordenadaGeografica o = new CoordenadaGeografica(0, 0, 0, "Destino");
 
     // Act
-    double dh = c.haversineDistance(o);
-    double dv = c.vincentyDistance(o);
+    double dh = c.calcularDistanciaHaversine(o);
+    double dv = c.calcularDistanciaVincenty(o);
 
     //Assert
     assertThat(Math.round(dh)).isEqualTo(0);
@@ -51,8 +51,8 @@ public class CoordenadaGeograficaTest {
     CoordenadaGeografica o = new CoordenadaGeografica(0, 1, 0, "Destino");
 
     // Act
-    double dh = c.haversineDistance(o);
-    double dv = c.vincentyDistance(o);
+    double dh = c.calcularDistanciaHaversine(o);
+    double dv = c.calcularDistanciaVincenty(o);
 
     //Assert
     assertThat(Math.round(dh)).isEqualTo(111195);

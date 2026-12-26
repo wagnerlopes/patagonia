@@ -340,9 +340,15 @@ async function onAzimuteDistanciaClick(e) {
 	
     if (data) {
 	  console.log("Info: ", data);
-	  const azv = Number.isNaN(data.azv) ? "Valor inválido" : Number(data.azv).toFixed(1);
-	  const azm = Number.isNaN(data.azm) ? "Valor inválido" : Number(data.azm).toFixed(1);
- 	  const rota = L.polyline([[lat1, lon1], [lat2, lon2]], {color: 'red'}).bindPopup(`<ul><li>Distância: ${(data.distancia/1000).toFixed(1)} Km<li>AzV: ${azv}°<li>AzM:${azm}°</ul>`);
+	  
+	  const azv = formatarNumero(data.azv, 1);
+	  
+	  const azm = formatarNumero(data.azm, 1);
+	  
+	  const distancia = formatarNumero(data.distanciaKm, 2);
+	  	  
+ 	  const rota = L.polyline([[lat1, lon1], [lat2, lon2]], {color: 'red'}).bindPopup(`<ul><li>Distância: ${(distancia)} km<li>AzV: ${azv}°<li>AzM:${azm}°</ul>`);
+
 	  rota.addTo(App.layerLocais);
 	  App.map.fitBounds(rota.getBounds());
 	  rota.openPopup();
@@ -375,7 +381,10 @@ async function onDistanciaClick(e) {
 	}
 			
     console.log("Distância = ", data);
-    const info = `<ul><li>Origem: ${data.origem}</li><li>Destino: ${data.destino}</li><li>Distância: ${data.distancia.toLocaleString('pt-BR')} ${data.unidade}</li></ul>`
+	
+	const distancia = formatarNumero(data.distancia, 0);
+	
+    const info = `<ul><li>Origem: ${data.origem}</li><li>Destino: ${data.destino}</li><li>Distância: ${distancia} ${data.unidade}</li></ul>`
     const rota = L.polyline([App.localOrigem.coords, App.localDestino.coords], {color: 'red'}).bindPopup(info);
     rota.addTo(App.layerLocais);
     App.map.fitBounds(rota.getBounds());
@@ -537,5 +546,18 @@ async function consultarDistanciaEntrePontos(lat1, lon1, lat2, lon2) {
 
 // API Patagonia consultar navegação de ponto com azimute e distância
 async function consultarNavegacao(lat1, lon1, azm, dist) {
-	return Api.get('navegacao', {lat1, lon1, azm, dist});
+  return Api.get('navegacao', {lat1, lon1, azm, dist});
 }
+
+// Formatação de números
+function formatarNumero(valor, casas = 2) {
+
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero)) {
+    return "Valor inválido";
+  }
+
+  return numero.toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas});
+}
+

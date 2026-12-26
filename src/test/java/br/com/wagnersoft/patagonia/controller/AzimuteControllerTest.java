@@ -47,38 +47,13 @@ class AzimuteControllerTest {
   void deveObterAzimuteVerdadeiro() throws Exception {
 
     // Arrange
-    Double esperado = new Azimute(origem, destino).getVerdadeiro();
+    Double esperado = new Azimute(origem, destino).calcularAzimuteVerdadeiro();
 
-    when(geoSvc.calcularAzv(origem, destino)).thenReturn(esperado);
+    when(geoSvc.calcularAzimuteVerdadeiro(origem, destino)).thenReturn(esperado);
     
     // Act
     String response = mockMvc.perform(
         get("/azimutes/verdadeiro")
-        .param("lat1", String.valueOf(origem.getLatitude()))
-        .param("lon1", String.valueOf(origem.getLongitude()))
-        .param("lat2", String.valueOf(destino.getLatitude()))
-        .param("lon2", String.valueOf(destino.getLongitude()))
-        )
-        .andExpect(status().isOk())
-        .andReturn()
-        .getResponse()
-        .getContentAsString();
-
-    // Assert
-    assertThat(Double.parseDouble(response)).isEqualTo(esperado);
-  }
-
-  @Test
-  void deveObterAzimuteMagnetico() throws Exception {
-
-    // Arrange
-    Double esperado = new Azimute(origem, destino).getMagnetico();
-
-    when(geoSvc.calcularAzm(origem, destino)).thenReturn(esperado);
-    
-    // Act
-    String response = mockMvc.perform(
-        get("/azimutes/magnetico")
         .param("lat1", String.valueOf(origem.getLatitude()))
         .param("lon1", String.valueOf(origem.getLongitude()))
         .param("lat2", String.valueOf(destino.getLatitude()))
