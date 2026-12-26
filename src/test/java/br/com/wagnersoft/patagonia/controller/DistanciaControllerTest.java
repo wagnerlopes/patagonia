@@ -71,7 +71,7 @@ class DistanciaControllerTest {
     DistanciaDTO resultado = new ObjectMapper().readValue(response.getContentAsString(), DistanciaDTO.class);
 
     // Assert
-    assertThat(resultado.distancia()).isEqualTo(distancia);
+    assertThat(resultado.distanciaKm()).isEqualTo(distancia / 1000.0);
   }
 
   @Test
@@ -100,7 +100,7 @@ class DistanciaControllerTest {
     DistanciaDTO resultado = new ObjectMapper().readValue(response.getContentAsString(), DistanciaDTO.class);
 
     // Assert
-    assertThat(resultado.distancia()).isEqualTo(distancia);
+    assertThat(resultado.distanciaKm()).isEqualTo(distancia / 1000.0);
   }
 
 }

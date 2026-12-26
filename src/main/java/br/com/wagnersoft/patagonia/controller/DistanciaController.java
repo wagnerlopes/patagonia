@@ -29,7 +29,7 @@ public class DistanciaController {
 
   protected static final Logger LOGGER = LoggerFactory.getLogger(DistanciaController.class);
 
-  public record DistanciaDTO(Double distancia, Double azv, Double azm, String gm) { };
+  public record DistanciaDTO(Double distanciaKm, Double azv, Double azm, String gm) { };
 
   @Autowired
   private GeodesiaService geoSvc;

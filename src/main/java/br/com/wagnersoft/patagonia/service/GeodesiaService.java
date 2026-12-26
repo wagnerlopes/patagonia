@@ -88,7 +88,7 @@ public class GeodesiaService {
 
     double declinacao = modeloGeomagnetico.obterDeclinacaoMagnetica(origem);
 
-    double azm = Azimute.converterVerdadeiroParaMagnetico(azv, declinacao);
+    double azm = Azimute.paraMagnetico(azv, declinacao);
 
     LOGGER.debug("AZM: {}°", azm);
 
@@ -127,7 +127,7 @@ public class GeodesiaService {
 
     double dm = modeloGeomagnetico.obterDeclinacaoMagnetica(origem);
 
-    double azv = Azimute.converterMagneticoParaVerdadeiro(azimuteVerdadeiro, dm);
+    double azv = Azimute.paraVerdadeiro(azimuteVerdadeiro, dm);
 
     CoordenadaGeografica destino = origem.calcularDestino(azv, distanciaMetros);
 

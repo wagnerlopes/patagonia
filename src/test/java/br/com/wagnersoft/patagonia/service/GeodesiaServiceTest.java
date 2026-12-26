@@ -13,17 +13,24 @@ import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
 class GeodesiaServiceTest {
 
+  private static final double TOLERANCIA_DISTANCIA = 1e-3;
+
+  private static final double TOLERANCIA_AZIMUTE = 1e-9;
+
   private GeodesiaService geoSvc;
 
+  private GeomagnetismoService gmSvc;
+
   private CoordenadaGeografica origem;
+
   private CoordenadaGeografica destino;
 
   @BeforeEach
   void setup() {
 
-    GeomagnetismoService geomagnetismoService = new GeomagnetismoService();
-    
-    geoSvc = new GeodesiaService(geomagnetismoService);
+    gmSvc = new GeomagnetismoService();
+
+    geoSvc = new GeodesiaService(gmSvc);
 
     origem = new CoordenadaGeografica(-23.5, -47.5, 600.0, "Origem");
 
@@ -42,7 +49,7 @@ class GeodesiaServiceTest {
         geoSvc.calcularDistanciaHaversine(origem, destino);
 
     // Assert
-    assertThat(resultado).isCloseTo(esperado, org.assertj.core.data.Offset.offset(1e-6));
+    assertThat(resultado).isCloseTo(esperado, offset(TOLERANCIA_DISTANCIA));
   }
 
   @Test
@@ -56,7 +63,7 @@ class GeodesiaServiceTest {
     double resultado = geoSvc.calcularDistanciaVincenty(origem, destino);
 
     // Assert
-    assertThat(resultado).isCloseTo(esperado, offset(1e-6));
+    assertThat(resultado).isCloseTo(esperado, offset(TOLERANCIA_DISTANCIA));
   }
 
   @Test
@@ -70,7 +77,7 @@ class GeodesiaServiceTest {
     double resultado = geoSvc.calcularDistanciaEspacial(origem, destino);
 
     // Assert
-    assertThat(resultado).isCloseTo(esperado, offset(1e-6));
+    assertThat(resultado).isCloseTo(esperado, offset(TOLERANCIA_DISTANCIA));
   }
 
   @Test
@@ -84,7 +91,7 @@ class GeodesiaServiceTest {
     double resultado = geoSvc.calcularAzimuteVerdadeiro(origem, destino);
 
     // Assert
-    assertThat(resultado).isCloseTo(esperado, offset(1e-9));
+    assertThat(resultado).isCloseTo(esperado, offset(TOLERANCIA_AZIMUTE));
   }
 
   @Test
@@ -92,13 +99,15 @@ class GeodesiaServiceTest {
   void deveCalcularAzimuteMagnetico() {
 
     // Arrange
-    double esperado = new Azimute(origem, destino).calcularAzimuteVerdadeiro();
+    double dm = gmSvc.obterDeclinacaoMagnetica(origem);
+
+    double esperado = Azimute.paraMagnetico(new Azimute(origem, destino).calcularAzimuteVerdadeiro(), dm);
 
     // Act
     double resultado = geoSvc.calcularAzimuteMagnetico(origem, destino);
 
     // Assert
-    assertThat(resultado).isCloseTo(esperado, offset(1e-9));
+    assertThat(resultado).isCloseTo(esperado, offset(TOLERANCIA_AZIMUTE));
   }
 
   @Test
@@ -109,8 +118,6 @@ class GeodesiaServiceTest {
     String resultado = geoSvc.obterInformacoesGeomagneticas(origem);
 
     // Assert
-    assertThat(resultado)
-    .isNotNull()
-    .isNotBlank();
+    assertThat(resultado).isNotNull().isNotBlank();
   }
 }

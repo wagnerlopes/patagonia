@@ -46,6 +46,12 @@ public class Azimute {
    */
   public double calcularAzimuteVerdadeiro() {
 
+    if (origem.getLatitude() == destino.getLatitude() &&
+        origem.getLongitude() == destino.getLongitude()) {
+
+      throw new IllegalArgumentException("Não é possível calcular o azimute entre pontos coincidentes.");
+    }    
+    
     double phi1 = Math.toRadians(origem.getLatitude());
     double phi2 = Math.toRadians(destino.getLatitude());
 
@@ -67,6 +73,9 @@ public class Azimute {
    * @return azimute normalizado
    */
   public static double normalizar(double graus) {
+    if (!Double.isFinite(graus)) {
+      throw new IllegalArgumentException("Azimute deve ser um valor finito: " + graus);
+    }
     return (graus % 360.0 + 360.0) % 360.0;
   }
 
@@ -77,7 +86,7 @@ public class Azimute {
    * @param declinacao declinação magnética em graus
    * @return azimute verdadeiro em graus
    */
-  public static double converterMagneticoParaVerdadeiro(double azm, double declinacao) {
+  public static double paraVerdadeiro(double azm, double declinacao) {
     return normalizar(azm + declinacao);
   }  
 
@@ -89,7 +98,7 @@ public class Azimute {
    * @param declinacao declinação magnética em graus
    * @return azimute magnético em graus
    */
-  public static double converterVerdadeiroParaMagnetico(double azv, double declinacao) {
+  public static double paraMagnetico(double azv, double declinacao) {
     return normalizar(azv - declinacao);
   }
 
