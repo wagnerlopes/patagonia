@@ -70,6 +70,9 @@ jobs:
             fi
           done
 
+      - name: Extract Quality Metrics
+        run: python3 scripts/extract-quality-metrics.py
+
       - name: Create Quality Portal
         run: bash scripts/generate-quality.sh
 
