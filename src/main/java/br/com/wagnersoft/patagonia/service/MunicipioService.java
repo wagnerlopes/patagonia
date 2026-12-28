@@ -1,6 +1,7 @@
 package br.com.wagnersoft.patagonia.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,11 +50,14 @@ public class MunicipioService {
 
     ObjectMapper mapper = new ObjectMapper();
 
-    try {
-      // Arquivo de municipios gerado pelo IBGE
-      ClassPathResource resource = new ClassPathResource(this.appProperties.getMunicipiosFile());
+    // O resource é o arquivo de municipios gerado pelo IBGE
+    ClassPathResource resource = new ClassPathResource(this.appProperties.getMunicipiosFile());
 
-      this.municipios = Collections.unmodifiableList(mapper.readValue(resource.getFile(), new TypeReference<List<Municipio>>() { }));
+    // Será lido como Input Stream independente do sistema de arquivo
+    try (InputStream inputStream = resource.getInputStream()) {
+      
+      this.municipios = Collections.unmodifiableList(mapper.readValue(inputStream, new TypeReference<List<Municipio>>() { }));
+      
       this.municipiosPorId = municipios.stream().collect(Collectors.toMap(Municipio::getId, Function.identity()));
 
       // Verifica municípios incompletos
@@ -64,7 +68,9 @@ public class MunicipioService {
       LOGGER.info("Cache de municipios: {}", municipiosPorId.size());
 
     } catch (JacksonException | IOException e) {
-      throw new RuntimeException(e);
+      LOGGER.error("Erro ao carregar arquivo de municípios: {}", this.appProperties.getMunicipiosFile(), e);
+
+      throw new IllegalStateException("Não foi possível carregar os municípios.", e);
     }
 
   }
