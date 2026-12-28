@@ -35,5 +35,11 @@ public class GeomagnetismoTest {
     System.out.println(geomagnetismo.toString());
     assertEquals(EXPECTED, Math.round(geomagnetismo.getDeclination() * 10.0) / 10.0);
   }
+
+  @Test
+  void deveCalcularComLatLonPoloNorte() {
+    Geomagnetismo geomagnetismo = new Geomagnetismo(90.0, 0.0);
+    assertEquals(18.2, Math.round(geomagnetismo.getDeclination() * 10.0) / 10.0);
+  }
   
 }

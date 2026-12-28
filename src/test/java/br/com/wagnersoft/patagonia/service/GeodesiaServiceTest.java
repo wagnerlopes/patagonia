@@ -3,6 +3,8 @@ package br.com.wagnersoft.patagonia.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -100,6 +102,8 @@ class GeodesiaServiceTest {
 
     // Arrange
     double dm = gmSvc.obterDeclinacaoMagnetica(origem);
+    
+    double dmHoje = gmSvc.obterDeclinacaoMagnetica(origem, LocalDate.now());
 
     double esperado = Azimute.paraMagnetico(new Azimute(origem, destino).calcularAzimuteVerdadeiro(), dm);
 
@@ -108,6 +112,7 @@ class GeodesiaServiceTest {
 
     // Assert
     assertThat(resultado).isCloseTo(esperado, offset(TOLERANCIA_AZIMUTE));
+    assertThat(dmHoje).isNotNull();
   }
 
   @Test
