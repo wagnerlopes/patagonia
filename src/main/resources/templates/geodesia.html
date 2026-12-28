@@ -5,9 +5,9 @@
 <head>
 
   <th:block th:replace="~{fragments/layout-default :: headContent}" />
-  
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">  
+
 </head>
 
 <body>
@@ -39,8 +39,8 @@
   <!-- Footer  -->
   <th:block th:replace="~{fragments/layout-default :: footerContent}" />
 
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  
   <script src="../js/geomap.js" th:src="@{/js/geodesia.js}"></script>
 
 </body>
