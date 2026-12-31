@@ -84,7 +84,8 @@ function initCharts(munId) {
 // Chamada API SIGRA IBGE - Série População do Município
 async function getPopulacaoAll(munId, chart) {
   try {
-    const response = await fetch(`https://apisidra.ibge.gov.br/values/t/6579/n6/${munId}/v/9324/p/all`, {method: "GET"});
+	const response = await fetch(getUri('6579','9324', munId), {method: "GET"});
+    //const response = await fetch(`https://apisidra.ibge.gov.br/values/t/6579/n6/${munId}/v/9324/p/all`, {method: "GET"});
     if (!response.ok) {
       throw new Error("API SIDRA IBGE requisição status: " + response.status);
     }
@@ -109,7 +110,8 @@ async function getPopulacaoAll(munId, chart) {
 // Chamada API SIGRA IBGE - Série PIB do Município
 async function getPibAll(munId, chart) {
   try {
-    const response = await fetch(`https://apisidra.ibge.gov.br/values/t/5938/n6/${munId}/v/37/p/all`, {method: "GET"});
+	const response = await fetch(getUri('5938','37', munId), {method: "GET"});
+    //const response = await fetch(`https://apisidra.ibge.gov.br/values/t/5938/n6/${munId}/v/37/p/all`, {method: "GET"});
     if (!response.ok) {
       throw new Error("API SIDRA IBGE requisição status: " + response.status);
     }
@@ -130,3 +132,7 @@ async function getPibAll(munId, chart) {
     return null;
   }
 }
+
+const getUri = (tab, valor, munId) => {
+  return `https://apisidra.ibge.gov.br/values/t/${tab}/n6/${munId}/v/${valor}/p/all`;
+};
