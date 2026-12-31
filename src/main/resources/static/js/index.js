@@ -3,13 +3,17 @@ document.addEventListener('DOMContentLoaded', init);
 // Eventos adicionados ao carregar a pagina
 function init(){
 	
-  // Inicializa gráficos quando tem id
-  const id = new URLSearchParams(window.location.search).get("id") || 3524006;
-  const municipioValido = id && /^\d+$/.test(id); // existe id e id é numérico
+  // Inicializa gráficos quando tem id com 7 dígitos
+  const id = new URLSearchParams(window.location.search).get("id") || '3524006';
+  
+  const municipioValido = id && /^\d{7}$/.test(id); // existe id com 7 dígitos
+  
   if (municipioValido) {
     initCharts(id);
+  } else {
+    console.error("Código de município inválido:", id);
   }
-
+	
   // Esconde botão favoritos
   const btnFavoritos = document.getElementById('favoritos');
   if (btnFavoritos) {
@@ -17,122 +21,129 @@ function init(){
   }
   
 }
-
   
 // Inicializa graficos quando tem id de município válido
 function initCharts(munId) {
+	
   // Placeholder visual
   const popChartHtml = document.getElementById('popChart');
   const pibChartHtml = document.getElementById('pibChart');
 
-  // Labels and Colors default
-  const xValues = ["2001","2002","2003","2004","2005","2006","2007","2008","2009","2010"];
+  if (!popChartHtml || !pibChartHtml) {
+    console.error("Elementos dos gráficos não encontrados.");
+    return;
+  }
+    
+  // Gráfico de população
+  const popChart = criarGrafico(
+    popChartHtml,
+    'rgba(54, 162, 235, 0.7)',
+    context =>
+      context.raw.toLocaleString('pt-BR') + ' habitantes'
+  );
+  
+  // Gráfico de PIB
+  const pibChart = criarGrafico(
+    pibChartHtml,
+    'rgba(40, 167, 69, 0.7)',
+    context =>
+      'R$ ' +
+      context.raw.toLocaleString('pt-BR', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }) +
+      ' milhões'
+  );
 
-  // inicializa com zeros (evita layout shift)
-  const initialData = [0,0,0,0,0,0,0,0,0,0];
+  // Chamada API SIDRA IBGE - Série População do Município
+  carregarDados(munId, popChart, '6579', '9324');
 
-  const popChart = new Chart(popChartHtml, {
-	  type: 'bar',
-	  data: { labels: xValues,
-		    datasets: [{
-				 data: initialData,
-				 backgroundColor: 'rgba(54, 162, 235, 0.7)',
-			     borderColor: 'rgba(54, 162, 235, 1)',
-			     borderWidth: 1
-		 	}]
-	},
-	  options: {
-	    plugins: {
-	      legend: { display: false },
-	      tooltip: { boxPadding: 3 }
-	    }
-	  }
-  });
-
-  const pibChart = new Chart(pibChartHtml, {
-	  type: 'bar',
-	  data: { labels: xValues,
-	        datasets: [{
-				 data: initialData,
-				 backgroundColor: 'rgba(40, 167, 69, 0.7)',
-			     borderColor: 'rgba(40, 167, 69, 1)',
-			     borderWidth: 1
-		 	}]
-	},
-	  options: {
-	    plugins: {
-	      legend: { display: false },
-	      tooltip: {
-	        boxPadding: 3,
-		    callbacks: {
-		    label: function(context) {
-		             return 'R$ ' +
-			                context.raw.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1}) +
-			                ' milhões';
-			       }
-		    }
-	      }
-	    }
-	  }
-  });
-
-  getPopulacaoAll(munId, popChart);
-  getPibAll(munId, pibChart);
+  // Chamada API SIDRA IBGE - Série PIB do Município
+  carregarDados(munId, pibChart, '5938', '37', 1000);
 }
 
+// Função genérica para criar gráficos
+function criarGrafico(elemento, cor, formatarTooltip = null) {
 
-// Chamada API SIGRA IBGE - Série População do Município
-async function getPopulacaoAll(munId, chart) {
-  try {
-	const response = await fetch(getUri('6579','9324', munId), {method: "GET"});
-    //const response = await fetch(`https://apisidra.ibge.gov.br/values/t/6579/n6/${munId}/v/9324/p/all`, {method: "GET"});
-    if (!response.ok) {
-      throw new Error("API SIDRA IBGE requisição status: " + response.status);
+  const graficoExistente = Chart.getChart(elemento);
+
+  if (graficoExistente) {
+    graficoExistente.destroy();
+  }
+
+  return new Chart(elemento, {
+    type: 'bar',
+
+    data: {
+      labels: [],
+      datasets: [{
+        data: [],
+        backgroundColor: cor,
+        borderColor: cor,
+        borderWidth: 1
+      }]
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      plugins: {
+        legend: {
+          display: false
+        },
+
+        tooltip: {
+          boxPadding: 3,
+          callbacks: formatarTooltip ? { label: formatarTooltip } : {}
+        }
+      }
     }
-    const dados = await response.json();
-    console.log(dados);
-	
-	const populacaoPorAno = dados.slice(1).map(item => ({
-	    ano: item.D3N,
-	    populacao: Number(item.V)
-	}));
-	console.log(populacaoPorAno);
+  });
+}
 
-	chart.data.labels = dados.slice(1).map(item => item.D3N);
-	chart.data.datasets[0].data = dados.slice(1).map(item => Number(item.V));	
-	chart.update();
+// Função genérica para carremento de dados API SIDRA IBGE
+async function carregarDados(munId, chart, tabela, variavel, divisor = 1) {
+	
+  try {
+
+    const response = await fetch(getUri(tabela, variavel, munId));
+
+    if (!response.ok) {
+      throw new Error(`Erro HTTP: ${response.status}`);
+    }
+
+    const dados = await response.json();
+
+    if (!Array.isArray(dados) || dados.length < 2) {
+      throw new Error("Nenhum dado disponível.");
+    }
+
+    const serieValida = dados.slice(1)
+      .map(item => ({
+        ano: item.D3N,
+        valor: Number(item.V) / divisor
+      }))
+      .filter(item =>
+        item.ano &&
+        Number.isFinite(item.valor)
+      )
+	  .sort((a, b) =>
+        Number(a.ano) - Number(b.ano)
+      );
+	  
+    chart.data.labels = serieValida.map(item => item.ano);
+
+    chart.data.datasets[0].data = serieValida.map(item => item.valor);
+
+    chart.update();
+
+    return serieValida;
+
   } catch (error) {
-    console.error("Erro ao obter série população:", error);
+    console.error("Erro ao carregar dados:", error);
     return null;
   }
 }
 
-// Chamada API SIGRA IBGE - Série PIB do Município
-async function getPibAll(munId, chart) {
-  try {
-	const response = await fetch(getUri('5938','37', munId), {method: "GET"});
-    //const response = await fetch(`https://apisidra.ibge.gov.br/values/t/5938/n6/${munId}/v/37/p/all`, {method: "GET"});
-    if (!response.ok) {
-      throw new Error("API SIDRA IBGE requisição status: " + response.status);
-    }
-    const dados = await response.json();
-    console.log(dados);
-	
-	const pibPorAno = dados.slice(1).map(item => ({
-	    ano: item.D3N,
-	    pib: Number(item.V) / 1000
-	}));
-	console.log(pibPorAno);
-
-	chart.data.labels = dados.slice(1).map(item => item.D3N);
-	chart.data.datasets[0].data = dados.slice(1).map(item => Number(item.V) / 1000);
-	chart.update();
-  } catch (error) {
-    console.error("Erro ao obter série pib:", error);
-    return null;
-  }
-}
-
-const getUri = (tab, valor, munId) => {
-  return `https://apisidra.ibge.gov.br/values/t/${tab}/n6/${munId}/v/${valor}/p/all`;
-};
+const getUri = (tab, valor, munId) => `https://apisidra.ibge.gov.br/values/t/${tab}/n6/${munId}/v/${valor}/p/all`;

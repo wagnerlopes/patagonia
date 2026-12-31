@@ -112,3 +112,21 @@ width: 100%;
 .navbar-patagonia .nav-link.active {
     color: #fff;
 }
+
+/* Gráfico de População e PIB */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  min-width: 0;
+}
+
+.chart-container canvas {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .chart-container {
+    height: 280px;
+  }
+}
