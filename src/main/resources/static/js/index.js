@@ -1,3 +1,14 @@
+/*!
+* ==========================================================================
+* Patagônia | Sistema de Informações Municipais
+* ==========================================================================
+* Arquivo : index.js
+* Autor   : WagnerSoft IT Solutions
+* Versão  : 0.9.1-beta
+* Função  : Inicializa componentes, carrega os gráficos e chamadas API IBGE.
+* ==========================================================================
+*/
+
 document.addEventListener('DOMContentLoaded', init);
 
 // Eventos adicionados ao carregar a pagina

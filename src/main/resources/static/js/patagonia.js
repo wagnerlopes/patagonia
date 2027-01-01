@@ -1,3 +1,14 @@
+/*!
+* ==========================================================================
+* Patagônia | Sistema de Informações Municipais
+* ==========================================================================
+* Arquivo : patagonia.js
+* Autor   : WagnerSoft IT Solutions
+* Versão  : 0.9.1-beta
+* Função  : Inicializa os componentes button e adiciona eventos seus eventos.
+* ==========================================================================
+*/
+
 // Constantes simbólicas
 const DEFAULT_USER = 'Usuário';
 const DEFAULT_MUNICIPIO = '3524006';

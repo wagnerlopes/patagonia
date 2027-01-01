@@ -1,10 +1,16 @@
-/*******************************
- * Geodesia
- * - Inicializa Open Street Map
- * - Configura evento dos botões
- * - Chamada de API remota 
- *******************************/
+/*!
+* ==========================================================================
+* Patagônia | Sistema de Informações Municipais
+* ==========================================================================
+* Arquivo : geodesia.js
+* Autor   : WagnerSoft IT Solutions
+* Versão  : 0.9.1-beta
+* Função  : Inicializa Open Street Map, adiciona seus eventos e chama
+*           as API remotas.
+* ==========================================================================
+*/
 
+/* Objeto para armazenar componentes em uso */
 const App = {
 	
   map: null,
