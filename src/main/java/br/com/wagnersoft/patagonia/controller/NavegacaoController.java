@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
-/** 
- * Controller Spring MVC responsável por gerenciar as requisições relacionadas a navegação da origem ao destino.
+/**
+ * Controller Spring MVC responsável por gerenciar as requisições
+ * relacionadas à navegação da origem ao destino.
  * <p>
- * Centraliza os endpoints referentes a navegação através do caminho base {@code /navegacao}.
+ * Centraliza os endpoints referentes à navegação através
+ * do caminho base {@code /navegacao}.
  * </p>
- * 
+ *
  * @since 1.0.0
  * @version 1.0.0
  * @author Wagner Lopes
@@ -31,15 +33,18 @@ public class NavegacaoController {
 
   @Autowired
   private GeodesiaService geoSvc;
-  
+
   @GetMapping
-  public ResponseEntity<CoordenadaGeografica> obterDestino(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double azm, @RequestParam Double dist) {
+  public ResponseEntity<CoordenadaGeografica> obterDestino(
+      @RequestParam("lat1") Double lat1,
+      @RequestParam("lon1") Double lon1,
+      @RequestParam("azm")  Double azm,
+      @RequestParam("dist") Double dist) {
 
     CoordenadaGeografica coor = new CoordenadaGeografica(lat1, lon1, "Origem");
 
-    CoordenadaGeografica result = geoSvc.calcularDestino(coor, azm, dist);
-    
+    CoordenadaGeografica result = this.geoSvc.calcularDestino(coor, azm, dist);
+
     return ResponseEntity.ok(result);
   }
-
 }

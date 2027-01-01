@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import br.com.wagnersoft.patagonia.service.IbgeService;
 import br.com.wagnersoft.patagonia.service.MunicipioService;
@@ -55,7 +56,7 @@ public class IndexController {
   }
 
   @GetMapping("/municipio")
-  public String obterMunicipio(Long id, Model model) {
+  public String obterMunicipio(@RequestParam("id") Long id, Model model) {
 
     this.obterInformacoesMunicipais(id, model);
 
