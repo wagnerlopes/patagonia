@@ -13,12 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.wagnersoft.patagonia.service.GeodesiaService;
 import br.com.wagnersoft.patagonia.util.CoordenadaGeografica;
 
-/** 
- * Controller Spring MVC responsável por gerenciar as requisições relacionadas ao cálculo de <strong>azimutes</strong>.
- * <p>
- * Centraliza os endpoints referentes ao cáculo de azimutes através do caminho base {@code /azimutes}.
- * </p>
- * 
+/**
+ * Controller Spring MVC responsável por gerenciar as requisições
+ * relacionadas ao cálculo de azimutes.
+ *
  * @since 1.0.0
  * @version 1.0.0
  * @author Wagner Lopes
@@ -33,9 +31,14 @@ public class AzimuteController {
   private GeodesiaService geoSvc;
 
   @GetMapping("/verdadeiro")
-  public ResponseEntity<Double> obterAzimuteVerdadeiro(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
+  public ResponseEntity<Double> obterAzimuteVerdadeiro(
+      @RequestParam("lat1") Double lat1,
+      @RequestParam("lon1") Double lon1,
+      @RequestParam("lat2") Double lat2,
+      @RequestParam("lon2") Double lon2) {
 
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
+
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
 
     double azv = this.geoSvc.calcularAzimuteVerdadeiro(origem, destino);
@@ -46,9 +49,14 @@ public class AzimuteController {
   }
 
   @GetMapping("/magnetico")
-  public ResponseEntity<Double> obterAzimuteMagnetico(@RequestParam Double lat1, @RequestParam Double lon1, @RequestParam Double lat2, @RequestParam Double lon2) {
+  public ResponseEntity<Double> obterAzimuteMagnetico(
+      @RequestParam("lat1") Double lat1,
+      @RequestParam("lon1") Double lon1,
+      @RequestParam("lat2") Double lat2,
+      @RequestParam("lon2") Double lon2) {
 
     CoordenadaGeografica origem = new CoordenadaGeografica(lat1, lon1, "Origem");
+
     CoordenadaGeografica destino = new CoordenadaGeografica(lat2, lon2, "Destino");
 
     double azm = this.geoSvc.calcularAzimuteMagnetico(origem, destino);
@@ -57,5 +65,4 @@ public class AzimuteController {
 
     return ResponseEntity.ok(azm);
   }
-
 }
